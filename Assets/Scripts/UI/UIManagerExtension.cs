@@ -13,10 +13,14 @@ public enum UIRootType
 
 public enum UIType
 {
+    // MainUI
     LobbyView,
     RoomView,
+
+    // PopupUI
     CreateRoomPopup,
     JobSelectPopup,
+    JoinRoomPopup,
 }
 
 public static class UIManagerExtension
@@ -27,5 +31,23 @@ public static class UIManagerExtension
 
         path = $"UI/{uiRootType}/{uiType}";
         return path;
+    }
+
+    public static void OpenJoinRoomPopup(this UIManager uiManager, string name)
+    {
+        var uibase = UIManager.Instance.OpenUI(UIRootType.PopupUI, UIType.JoinRoomPopup);
+        if(uibase is JoinRoomPopup joinRoomPopup)
+        {
+            joinRoomPopup.OpenJoinRoomPopup(name);
+        }
+    }
+
+    public static void OpenCreateRoomPopup(this UIManager uiManager, string name)
+    {
+        var uibase = UIManager.Instance.OpenUI(UIRootType.PopupUI, UIType.CreateRoomPopup);
+        if(uibase is CreateRoomPopup createRoomPopup)
+        {
+            createRoomPopup.OpenCreateRoomPopup(name);
+        }
     }
 }

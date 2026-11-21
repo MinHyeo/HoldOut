@@ -11,6 +11,7 @@ using Unity.Services.Lobbies;
 using Unity.Services.Lobbies.Models;
 using Unity.Services.Multiplayer;
 using UnityEngine;
+using static UnityEngine.LowLevelPhysics2D.PhysicsLayers;
 
 public class LobbyManager : SingletonBase<LobbyManager>
 {
@@ -39,7 +40,7 @@ public class LobbyManager : SingletonBase<LobbyManager>
         await AuthenticationService.Instance.SignInAnonymouslyAsync();
     }
 
-    public async Task<bool> CreateRoom(string playerName)
+    public async Task<bool> CreateRoom(string roomName, string playerName)
     {
         if (_isBusy)
         {
@@ -76,7 +77,7 @@ public class LobbyManager : SingletonBase<LobbyManager>
             };
 
             // 로비 생성
-            Lobby lobby = await LobbyService.Instance.CreateLobbyAsync(_playerId, _maxPlayer, options);
+            Lobby lobby = await LobbyService.Instance.CreateLobbyAsync(roomName, _maxPlayer, options);
             _currentLobby = lobby;
             LocalPlayerName = playerName;
             await SubscribeLobbyEvents();
@@ -122,45 +123,9 @@ public class LobbyManager : SingletonBase<LobbyManager>
                 ),
             };
             Lobby joinRoom = await LobbyService.Instance.JoinLobbyByIdAsync(roomId, options);
-            Debug.Log($"입장하는 방 Id : {roomId}");
-            _currentLobby = joinRoom;
-            LocalPlayerName = playerName;
-            await SubscribeLobbyEvents();
+            bool isConnected = await TryConnectRoom(joinRoom, playerName);
 
-            string joinCode = null;
-
-            // JoinCode 찾기
-            if (joinRoom.Data != null && joinRoom.Data.ContainsKey(_joinCodeKey) && joinRoom.Data[_joinCodeKey] != null)
-            {
-                joinCode = joinRoom.Data[_joinCodeKey].Value;
-            }
-
-            // 참여 실패
-            if (string.IsNullOrEmpty(joinCode))
-            {
-                Debug.Log("JoinCode가 데이터에 없습니다!");
-                await LeaveRoom();
-                return false;
-            }
-
-            // 연결할 곳 설정
-            var data = await RelayManager.Instance.JoinRelay(joinCode, "production");
-            NetworkManager.Singleton.GetComponent<UnityTransport>().SetRelayServerData(
-                data.IPv4Address,
-                data.Port,
-                data.AllocationIDBytes,
-                data.Key,
-                data.ConnectionData,
-                data.HostConnectionData);
-
-            if (NetworkManager.Singleton.StartClient() == false)
-            {
-                Debug.LogError("클라이언트 시작 실패");
-                await LeaveRoom();
-                return false;
-            }
-
-            return true;
+            return isConnected;
         }
         catch (System.Exception e)
         {
@@ -168,6 +133,77 @@ public class LobbyManager : SingletonBase<LobbyManager>
             await LeaveRoom();
             return false;
         }
+    }
+
+    public async Task<bool> JoinRoomByCode(string joinCode, string playerName)
+    {
+        try
+        {
+            var options = new JoinLobbyByCodeOptions
+            {
+                Player = new Player(
+                    id: _playerId,
+                    data: new Dictionary<string, PlayerDataObject>
+                    {
+                        {
+                            _playerNameKey,
+                            new PlayerDataObject(PlayerDataObject.VisibilityOptions.Member, playerName)
+                        }
+                    }
+                ),
+            };
+
+            Lobby joinRoom = await LobbyService.Instance.JoinLobbyByCodeAsync(joinCode, options);
+            bool isConnected = await TryConnectRoom(joinRoom, playerName);
+
+            return isConnected;
+        }
+        catch (Exception e)
+        {
+            Debug.LogError(e);
+            return false;
+        }
+    }
+
+    private async Task<bool> TryConnectRoom(Lobby joinRoom, string playerName)
+    {
+        _currentLobby = joinRoom;
+        LocalPlayerName = playerName;
+        await SubscribeLobbyEvents();
+
+        string relayJoinCode = null;
+
+        // JoinCode 찾기
+        if (joinRoom.Data != null && joinRoom.Data.ContainsKey(_joinCodeKey) && joinRoom.Data[_joinCodeKey] != null)
+        {
+            relayJoinCode = joinRoom.Data[_joinCodeKey].Value;
+        }
+
+        // 참여 실패
+        if (string.IsNullOrEmpty(relayJoinCode))
+        {
+            Debug.Log("JoinCode가 데이터에 없습니다!");
+            await LeaveRoom();
+            return false;
+        }
+
+        var data = await RelayManager.Instance.JoinRelay(relayJoinCode, "production");
+        NetworkManager.Singleton.GetComponent<UnityTransport>().SetRelayServerData(
+            data.IPv4Address,
+            data.Port,
+            data.AllocationIDBytes,
+            data.Key,
+            data.ConnectionData,
+            data.HostConnectionData);
+
+        if (NetworkManager.Singleton.StartClient() == false)
+        {
+            Debug.LogError("클라이언트 시작 실패");
+            await LeaveRoom();
+            return false;
+        }
+
+        return true;
     }
 
     private async Task LeaveRoom()
