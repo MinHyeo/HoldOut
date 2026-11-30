@@ -6,6 +6,7 @@ public class JobData : GameDataBase
 {
     public string JobName;
     public Sprite JobIcon;
+    public Sprite JobFaceIcon;
     public AnimatorOverrideController AnimatorController;
     public float Hp;
     public float MoveSpeed;
