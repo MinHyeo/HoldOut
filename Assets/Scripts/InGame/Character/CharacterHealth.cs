@@ -35,13 +35,23 @@ public class CharacterHealth : NetworkBehaviour
         OnHpChanged?.Invoke(_hp.Value, _maxHp.Value);
     }
 
-    public void SetMaxHp(float maxHp)
+    public void InitializeHp(float maxHp)
     {
         if (!IsServer)
             return;
 
         _maxHp.Value = maxHp;
-        //_hp.Value = maxHp;
+        _hp.Value = maxHp;
+    }
+
+    public void IncreaseMaxHp(float newMaxHp)
+    {
+        if (!IsServer)
+            return;
+
+        float delta = newMaxHp - _maxHp.Value;
+        _maxHp.Value = newMaxHp;
+        _hp.Value = Mathf.Min(newMaxHp, _hp.Value + delta);
     }
 
     public float Heal(float amount)

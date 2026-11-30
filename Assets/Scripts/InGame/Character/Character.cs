@@ -58,13 +58,13 @@ public class Character : NetworkBehaviour
         Stats.InitStat(_jobData);
         _anim.runtimeAnimatorController = _jobData.AnimatorController;
         _combat.InitAbilities(_jobData, this);
-        _health.SetMaxHp(Stats.MaxHp);
+        _health.InitializeHp(Stats.MaxHp);
         _movement.SetMoveSpeed(Stats.MoveSpeed);
     }
 
     private void ApplyStats()
     {
-        _health.SetMaxHp(Stats.MaxHp);
+        _health.IncreaseMaxHp(Stats.MaxHp);
         _movement.SetMoveSpeed(Stats.MoveSpeed);
     }
 
