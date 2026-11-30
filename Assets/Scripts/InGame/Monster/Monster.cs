@@ -25,10 +25,13 @@ public class Monster : NetworkBehaviour
 
     public bool IsAlive => _hp.Value > 0f;
 
+    private Animator _anim;
+
     public event Action<Monster> OnDespawned;
 
     private void Awake()
     {
+        _anim = GetComponentInChildren<Animator>();
         var rigid = GetComponent<Rigidbody2D>();
         rigid.bodyType = RigidbodyType2D.Kinematic;
         rigid.gravityScale = 0f;
@@ -69,6 +72,7 @@ public class Monster : NetworkBehaviour
         float distance = Vector2.Distance(transform.position, _target.position);
         if (distance <= _attackRange)
         {
+            _anim.SetFloat("Speed", 0f);
             if (_attackTimer <= 0)
             {
                 Attack();
@@ -76,6 +80,7 @@ public class Monster : NetworkBehaviour
         }
         else
         {
+            _anim.SetFloat("Speed", 1f);
             Vector2 dir = ((Vector2)_target.position - (Vector2)transform.position).normalized;
             transform.position += (Vector3)(dir * (_moveSpeed * Time.deltaTime));
         }
