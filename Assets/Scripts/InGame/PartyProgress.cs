@@ -5,7 +5,9 @@ using System.Collections.Generic;
 public class PartyProgress : NetworkBehaviour
 {
     private float _maxExp = 100f;
-    private NetworkVariable<float> _partyExp = new(0);
+    public float MaxExp => _maxExp;
+    public NetworkVariable<float> PartyExp = new(0);
+    public NetworkVariable<int> Level = new(1);
 
     private readonly HashSet<ulong> _chosenClients = new();
 
@@ -32,7 +34,8 @@ public class PartyProgress : NetworkBehaviour
         if (IsServer == false)
             return;
 
-        _partyExp.Value = 0;
+        Level.Value = 1;
+        PartyExp.Value = 0;
     }
 
     public void AddProgressExp(float exp)
@@ -40,11 +43,12 @@ public class PartyProgress : NetworkBehaviour
         if (IsServer == false)
             return;
 
-        _partyExp.Value += exp;
+        PartyExp.Value += exp;
         Debug.Log($"경험치 획득 : {exp}");
-        if(_partyExp.Value >= _maxExp)
+        if(PartyExp.Value >= _maxExp)
         {
-            _partyExp.Value -= _maxExp;
+            Level.Value++;
+            PartyExp.Value -= _maxExp;
             GameManager.Instance.MatchState.IsRoundPaused.Value = true;
         }
     }
