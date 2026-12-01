@@ -20,6 +20,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 65f706d1f10f43a4aa06d9982f74b7c8
+    m_Address: MapChunk_0
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 6970188d70b0b5a4fba6e50c7e09e002
     m_Address: Effect/WarriorSword
     m_ReadOnly: 0
