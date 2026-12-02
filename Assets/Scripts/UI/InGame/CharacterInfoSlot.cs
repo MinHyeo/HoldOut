@@ -1,10 +1,12 @@
-﻿using Unity.Netcode;
+﻿using TMPro;
+using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class CharacterInfoSlot : MonoBehaviour
 {
     [SerializeField] private Image _icon;
+    [SerializeField] private TextMeshProUGUI _nameText;
     [SerializeField] private GameObject _reviveIcon;
     [SerializeField] private Slider _hpSlider;
 
@@ -27,7 +29,9 @@ public class CharacterInfoSlot : MonoBehaviour
 
         var jobId = character.JobId.Value.ToString();
         JobData jobData = GameDataManager.Instance.GetData<JobData>(jobId);
-        _icon.sprite = jobData.JobIcon;
+        _icon.sprite = jobData.JobFaceIcon;
+
+        _nameText.text = GameManager.Instance.MatchState.GetPlayerName(client.ClientId);
 
         _health = character.GetComponent<CharacterHealth>();
         _health.OnHpChanged += HandleHpChanged;

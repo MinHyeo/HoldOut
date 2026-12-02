@@ -96,6 +96,16 @@ public class MatchState : NetworkBehaviour
         return false;
     }
 
+    public string GetPlayerName(ulong clientId)
+    {
+        foreach (var player in _players)
+        {
+            if (player.ClientId == clientId)
+                return player.PlayerName.ToString();
+        }
+        return string.Empty;
+    }
+
     // 클라이언트 -> 서버
     public void RequestSelectJob(string jobId)
     {
