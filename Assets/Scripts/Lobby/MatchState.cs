@@ -4,13 +4,12 @@ using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
 
-public enum GamePhase : byte 
+public enum GamePhase : byte
 {
     Room,
     InGame,
     Result,
 }
-
 
 public class MatchState : NetworkBehaviour
 {
@@ -18,6 +17,7 @@ public class MatchState : NetworkBehaviour
 
     public NetworkVariable<GamePhase> Phase { get; } = new(GamePhase.Room);
     public NetworkVariable<bool> IsRoundPaused = new(false);
+    public NetworkVariable<double> MatchStartTime { get; } = new(0);
     private NetworkList<RoomPlayerState> _players;
 
     public event Action OnPlayerChanged;
@@ -118,6 +118,7 @@ public class MatchState : NetworkBehaviour
             return;
 
         Phase.Value = GamePhase.InGame;
+        MatchStartTime.Value = NetworkManager.ServerTime.Time;
     }
 
     public void CheckAllDowned()
