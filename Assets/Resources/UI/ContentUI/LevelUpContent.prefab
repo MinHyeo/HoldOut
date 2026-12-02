@@ -1007,7 +1007,7 @@ GameObject:
   - component: {fileID: 1139922590746051714}
   - component: {fileID: 3714882618094152409}
   m_Layer: 0
-  m_Name: LevelUpPopup
+  m_Name: LevelUpContent
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
