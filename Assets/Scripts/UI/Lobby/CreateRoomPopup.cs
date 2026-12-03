@@ -34,7 +34,7 @@ public class CreateRoomPopup : UIBase
     {
         if (_roomNameInput.text == string.Empty)
         {
-            _errorMessageText.Show("Please Enter Room Name");
+            _errorMessageText.Show("방 이름을 입력해 주세요");
             return;
         }
             
