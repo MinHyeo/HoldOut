@@ -53,7 +53,8 @@ public class LobbyView : UIBase
             if (itemComponent == null)
                 return;
 
-            itemComponent.Set(room.Name, room.Players.Count, room.MaxPlayers, () => OnClickRoom(room.Id));
+            string hostName = LobbyManager.Instance.GetHostName(room);
+            itemComponent.Set(room.Name, hostName, room.Players.Count, room.MaxPlayers, () => OnClickRoom(room.Id));
             _items.Add(itemComponent);
         }
     }

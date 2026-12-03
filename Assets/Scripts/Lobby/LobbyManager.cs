@@ -1,17 +1,15 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
 using Unity.Services.Authentication;
 using Unity.Services.Core;
-using Unity.Services.Core.Components;
 using Unity.Services.Lobbies;
 using Unity.Services.Lobbies.Models;
-using Unity.Services.Multiplayer;
 using UnityEngine;
-using static UnityEngine.LowLevelPhysics2D.PhysicsLayers;
 
 public class LobbyManager : SingletonBase<LobbyManager>
 {
@@ -275,6 +273,16 @@ public class LobbyManager : SingletonBase<LobbyManager>
             Debug.LogError($"[Lobby] 방 목록 조회 실패 : {e.Message}");
             return new List<Lobby>();
         }
+    }
+
+    public string GetHostName(Lobby room)
+    {
+        Player host = room.Players.FirstOrDefault(p => p.Id == room.HostId);
+        if(host == null || host.Data.TryGetValue(_playerNameKey, out var nameData) == false)
+        {
+            return "???";
+        }
+        return nameData.Value;
     }
 
     // Heartbeat
