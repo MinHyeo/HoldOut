@@ -4,17 +4,37 @@ using UnityEngine.UI;
 
 public class PlayerSlot : UIBase
 {
-    [SerializeField] private Image _jobIcon;
-    [SerializeField] private TextMeshProUGUI _nameText;
+    [SerializeField] private GameObject _filledPanel;
+    [SerializeField] private GameObject _emptyPanel;
 
-    public void SetPlayerName(string name)
+    [Header("유저 정보")]
+    [SerializeField] private GameObject _hostIcon;
+    [SerializeField] private TextMeshProUGUI _nameText;
+    [SerializeField] private GameObject _meIcon;
+
+    [Header("직업")]
+    [SerializeField] private Image _jobIcon;
+    [SerializeField] private TextMeshProUGUI _jobNameText;
+    
+    public void SetSlot(string name, string jobId, bool isHost, bool isMe)
     {
-        Debug.Log($"{name}");
+        _filledPanel.SetActive(true);
+        _emptyPanel.SetActive(false);
+
+        _hostIcon.SetActive(isHost);
         _nameText.text = name;
+        _meIcon.SetActive(isMe);
+
+        JobData data = GameDataManager.Instance.GetData<JobData>(LabelType.Job, jobId);
+        if (data == null)
+            return;
+        _jobIcon.sprite = data.JobIcon;
+        _jobNameText.text = data.JobName;
     }
 
-    public void SetJobIcon(Sprite icon)
+    public void SetEmpty()
     {
-        _jobIcon.sprite = icon;
+        _filledPanel.SetActive(false);
+        _emptyPanel.SetActive(true);
     }
 }

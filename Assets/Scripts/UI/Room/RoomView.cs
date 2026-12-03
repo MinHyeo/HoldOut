@@ -9,9 +9,15 @@ public class RoomView : UIBase
 {
     private MatchState _matchState;
 
+    [Header("방 정보")]
+    [SerializeField] private TextMeshProUGUI _roomNameText;
     [SerializeField] private TextMeshProUGUI _joinCodeText;
+    [SerializeField] private UIButton _copyButton;
+
+    [Header("플레이어 슬롯")]
     [SerializeField] private List<PlayerSlot> _playerSlotList;
 
+    [Header("버튼")]
     [SerializeField] private UIButton _selectJobButton;
 
     private void OnEnable()
@@ -19,15 +25,15 @@ public class RoomView : UIBase
         _matchState = GameManager.Instance.MatchState;
         _matchState.OnPlayerChanged += UpdatePlayerSlot;
 
+        _roomNameText.text = LobbyManager.Instance.CurrentLobby.Name;
         string code = LobbyManager.Instance.CurrentLobby.LobbyCode;
         _joinCodeText.text = code;
+        _copyButton.BindOnClickButtonEvent(CopyJoinCode);
 
         _selectJobButton.BindOnClickButtonEvent(OpenSelectJobPopup);
 
         LobbyManager.Instance.OnRoomChanged += UpdatePlayerSlot;
-        UpdatePlayerSlot();
-
-        
+        UpdatePlayerSlot(); 
     }
 
     private void OnDisable()
@@ -35,7 +41,13 @@ public class RoomView : UIBase
         LobbyManager.Instance.OnRoomChanged -= UpdatePlayerSlot;
         _matchState.OnPlayerChanged -= UpdatePlayerSlot;
 
+        _copyButton.UnBindOnClickButtonEvent(CopyJoinCode);
         _selectJobButton.UnBindOnClickButtonEvent(OpenSelectJobPopup);
+    }
+
+    private void CopyJoinCode()
+    {
+        GUIUtility.systemCopyBuffer = _joinCodeText.text;
     }
 
     private void UpdatePlayerSlot()
@@ -48,10 +60,16 @@ public class RoomView : UIBase
             if(i < players.Count)
             {
                 var player = players[i];
-                _playerSlotList[i].SetPlayerName(player.PlayerName.ToString());
+                string name = player.PlayerName.ToString();
+                string jobId = player.JobId.ToString();
+                bool isMe = player.ClientId == localId;
+                bool isHost = NetworkManager.Singleton.IsHost;
 
-                var data = GameDataManager.Instance.GetData<JobData>(LabelType.Job, player.JobId.ToString());
-                _playerSlotList[i].SetJobIcon(data.JobIcon);
+                _playerSlotList[i].SetSlot(name, jobId, isHost, isMe);
+            }
+            else
+            {
+                _playerSlotList[i].SetEmpty();   // 추가
             }
         }
     }
