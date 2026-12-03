@@ -61,7 +61,7 @@ public class LobbyManager : SingletonBase<LobbyManager>
                     {
                         {
                             _playerNameKey,
-                            new PlayerDataObject(PlayerDataObject.VisibilityOptions.Member, playerName)
+                            new PlayerDataObject(PlayerDataObject.VisibilityOptions.Public, playerName)
                         }
                     }
                 ),
@@ -69,7 +69,7 @@ public class LobbyManager : SingletonBase<LobbyManager>
                 {
                     {
                         _joinCodeKey,
-                        new DataObject(DataObject.VisibilityOptions.Member, data.JoinCode)
+                        new DataObject(DataObject.VisibilityOptions.Public, data.JoinCode)
                     }
                 }
             };
@@ -115,7 +115,7 @@ public class LobbyManager : SingletonBase<LobbyManager>
                     {
                         {
                             _playerNameKey,
-                            new PlayerDataObject(PlayerDataObject.VisibilityOptions.Member, playerName)
+                            new PlayerDataObject(PlayerDataObject.VisibilityOptions.Public, playerName)
                         }
                     }
                 ),
@@ -145,7 +145,7 @@ public class LobbyManager : SingletonBase<LobbyManager>
                     {
                         {
                             _playerNameKey,
-                            new PlayerDataObject(PlayerDataObject.VisibilityOptions.Member, playerName)
+                            new PlayerDataObject(PlayerDataObject.VisibilityOptions.Public, playerName)
                         }
                     }
                 ),
