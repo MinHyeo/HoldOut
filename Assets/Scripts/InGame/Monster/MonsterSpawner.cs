@@ -43,9 +43,13 @@ public class MonsterSpawner : MonoBehaviour
             return;
 
         if (current == GamePhase.InGame)
+        {
             StartSpawning();
+        }
         else if (previous == GamePhase.InGame)
+        {
             StopSpawning();
+        }
     }
 
     private void StartSpawning()
@@ -64,7 +68,7 @@ public class MonsterSpawner : MonoBehaviour
 
     private void Update()
     {
-        if (!_running)
+        if (_running == false || GameManager.Instance.MatchState.IsRoundPaused.Value)
             return;
 
         _elapsed += Time.deltaTime;

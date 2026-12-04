@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6117102499129535934}
   - component: {fileID: 162024562147551406}
+  - component: {fileID: 8822471727830285843}
   m_Layer: 6
   m_Name: Visual
   m_TagString: Untagged
@@ -91,6 +92,28 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!95 &8822471727830285843
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2847972034746954945}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 22e4be079ae8411438126ae0d9eb7332, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &8733213941633807693
 GameObject:
   m_ObjectHideFlags: 0
@@ -217,7 +240,11 @@ MonoBehaviour:
   _maxHp: 30
   _moveSpeed: 2
   _retargetInterval: 0.5
+  _exp: 10
   _sprite: {fileID: 0}
+  _attackRange: 1
+  _damage: 2
+  _attackCooldown: 1
 --- !u!50 &7551536014957941804
 Rigidbody2D:
   serializedVersion: 5

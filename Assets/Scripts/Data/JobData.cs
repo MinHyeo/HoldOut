@@ -5,8 +5,11 @@ public class JobData : GameDataBase
 {
     public string JobName;
     public Sprite JobIcon;
-    public int Hp;
-    public int Power;
-    public int Defence;
-    public float Speed;
+    public Sprite JobFaceIcon;
+    public AnimatorOverrideController AnimatorController;
+    public float Hp;
+    public float MoveSpeed;
+    public float Power;
+    public float Defence;
+    public List<AbilityData> AbilityDatas;
 }

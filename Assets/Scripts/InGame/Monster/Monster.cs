@@ -5,10 +5,18 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody2D))]
 public class Monster : NetworkBehaviour
 {
+    [Header("기초 능력치")]
     [SerializeField] private float _maxHp = 30f;
     [SerializeField] private float _moveSpeed = 2f;
     [SerializeField] private float _retargetInterval = 0.5f;
+    [SerializeField] private float _exp = 10f;
     [SerializeField] private SpriteRenderer _sprite;
+
+    [Header("공격 능력치")]
+    [SerializeField] private float _attackRange = 1f;
+    [SerializeField] private float _damage = 2f;
+    [SerializeField] private float _attackCooldown = 1f;
+    private float _attackTimer;
 
     private readonly NetworkVariable<float> _hp = new(30f);
 
@@ -17,12 +25,15 @@ public class Monster : NetworkBehaviour
 
     public bool IsAlive => _hp.Value > 0f;
 
+    private Animator _anim;
+
     public event Action<Monster> OnDespawned;
 
     private void Awake()
     {
+        _anim = GetComponentInChildren<Animator>();
         var rigid = GetComponent<Rigidbody2D>();
-        rigid.bodyType = RigidbodyType2D.Kinematic;   // 물리로 밀지 않고 transform으로 이동
+        rigid.bodyType = RigidbodyType2D.Kinematic;
         rigid.gravityScale = 0f;
     }
 
@@ -43,7 +54,7 @@ public class Monster : NetworkBehaviour
 
     private void Update()
     {
-        if (!IsServer || !IsAlive)
+        if (IsServer == false || IsAlive == false || GameManager.Instance.MatchState.IsRoundPaused.Value)
             return;
 
         _retargetTimer -= Time.deltaTime;
@@ -56,8 +67,34 @@ public class Monster : NetworkBehaviour
         if (_target == null)
             return;
 
-        Vector2 dir = ((Vector2)_target.position - (Vector2)transform.position).normalized;
-        transform.position += (Vector3)(dir * (_moveSpeed * Time.deltaTime));
+        _attackTimer -= Time.deltaTime;
+
+        float distance = Vector2.Distance(transform.position, _target.position);
+        if (distance <= _attackRange)
+        {
+            _anim.SetFloat("Speed", 0f);
+            if (_attackTimer <= 0)
+            {
+                Attack();
+            }
+        }
+        else
+        {
+            _anim.SetFloat("Speed", 1f);
+            Vector2 dir = ((Vector2)_target.position - (Vector2)transform.position).normalized;
+            transform.position += (Vector3)(dir * (_moveSpeed * Time.deltaTime));
+        }
+           
+    }
+
+    private void Attack()
+    {
+        _attackTimer = _attackCooldown;
+
+        if (_target.TryGetComponent<CharacterHealth>(out CharacterHealth health) == false || health.IsDowned)
+            return;
+
+        health.TakeDamage(_damage);
     }
 
     private Transform FindNearestAlivePlayer()
@@ -96,5 +133,6 @@ public class Monster : NetworkBehaviour
     private void Die()
     {
         NetworkObject.Despawn(destroy: true);   // 모든 화면에서 사라짐
+        GameManager.Instance.PartyProgress.AddProgressExp(_exp);
     }
 }

@@ -3,7 +3,10 @@
 public class GameManager : SingletonBase<GameManager> 
 {
     [SerializeField] private MatchState _matchState;
+    [SerializeField] private PartyProgress _partyProgress;
+
     public MatchState MatchState => _matchState;
+    public PartyProgress PartyProgress => _partyProgress;
 
     private void OnEnable()
     {
@@ -20,7 +23,8 @@ public class GameManager : SingletonBase<GameManager>
         if(current == GamePhase.InGame)
         {
             UIManager.Instance.CloseUI(UIRootType.MainUI, UIType.RoomView);
-            // UIManager.Instance.OpenUI(UIRootType.MainUI, UIType.GameHUD);
+            UIManager.Instance.CloseUI(UIRootType.MainUI, UIType.ResultView);
+            UIManager.Instance.OpenUI(UIRootType.MainUI, UIType.HudView);
         }
     }
 }

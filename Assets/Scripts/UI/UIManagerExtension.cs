@@ -14,13 +14,18 @@ public enum UIRootType
 public enum UIType
 {
     // MainUI
+    HudView,
     LobbyView,
     RoomView,
 
     // PopupUI
+    ResultView,
     CreateRoomPopup,
     JobSelectPopup,
     JoinRoomPopup,
+
+    // Content
+    LevelUpContent,
 }
 
 public static class UIManagerExtension

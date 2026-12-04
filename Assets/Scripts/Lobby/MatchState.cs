@@ -4,18 +4,20 @@ using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
 
-public enum GamePhase : byte 
+public enum GamePhase : byte
 {
     Room,
     InGame,
+    Result,
 }
-
 
 public class MatchState : NetworkBehaviour
 {
     private const string _defalutJobId = "Job_Random";
 
     public NetworkVariable<GamePhase> Phase { get; } = new(GamePhase.Room);
+    public NetworkVariable<bool> IsRoundPaused = new(false);
+    public NetworkVariable<double> MatchStartTime { get; } = new(0);
     private NetworkList<RoomPlayerState> _players;
 
     public event Action OnPlayerChanged;
@@ -28,6 +30,7 @@ public class MatchState : NetworkBehaviour
     public override void OnNetworkSpawn()
     {
         _players.OnListChanged += HandleListChanged;
+        IsRoundPaused.OnValueChanged += HandleRoundPausedChanged;
 
         // 방장인 경우
         if (IsServer)
@@ -93,6 +96,16 @@ public class MatchState : NetworkBehaviour
         return false;
     }
 
+    public string GetPlayerName(ulong clientId)
+    {
+        foreach (var player in _players)
+        {
+            if (player.ClientId == clientId)
+                return player.PlayerName.ToString();
+        }
+        return string.Empty;
+    }
+
     // 클라이언트 -> 서버
     public void RequestSelectJob(string jobId)
     {
@@ -105,6 +118,22 @@ public class MatchState : NetworkBehaviour
             return;
 
         Phase.Value = GamePhase.InGame;
+        MatchStartTime.Value = NetworkManager.ServerTime.Time;
+    }
+
+    public void CheckAllDowned()
+    {
+        foreach (var client in NetworkManager.ConnectedClientsList)
+        {
+            if (client.PlayerObject != null && client.PlayerObject.TryGetComponent(out CharacterHealth health)
+                && health.IsDowned == false)
+            {
+                return;
+            }
+        }
+
+        Phase.Value = GamePhase.Result;
+        EndMatchRpc();
     }
 
     // 서버
@@ -151,6 +180,13 @@ public class MatchState : NetworkBehaviour
         _players[index] = player;
     }
 
+    [Rpc(SendTo.ClientsAndHost)]
+    private void EndMatchRpc(RpcParams rpcParams = default)
+    {
+        UIManager.Instance.CloseUI(UIRootType.MainUI, UIType.HudView);
+        UIManager.Instance.OpenUI(UIRootType.MainUI, UIType.ResultView);
+    }
+
     // 내부 처리
     private void HandleListChanged(NetworkListEvent<RoomPlayerState> changeEvent)
     {
@@ -164,6 +200,14 @@ public class MatchState : NetworkBehaviour
         if(index != -1)
         {
             _players.RemoveAt(index);
+        }
+    }
+
+    private void HandleRoundPausedChanged(bool previous, bool current)
+    {
+        if (current)
+        {
+            UIManager.Instance.OpenUI(UIRootType.ContentUI, UIType.LevelUpContent);
         }
     }
 
