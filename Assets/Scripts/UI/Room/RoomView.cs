@@ -18,6 +18,7 @@ public class RoomView : UIBase
     [SerializeField] private List<PlayerSlot> _playerSlotList;
 
     [Header("버튼")]
+    [SerializeField] private UIButton _startButton;
     [SerializeField] private UIButton _selectJobButton;
     [SerializeField] private UIButton _exitJobButton;
 
@@ -31,6 +32,7 @@ public class RoomView : UIBase
         _joinCodeText.text = code;
         _copyButton.BindOnClickButtonEvent(CopyJoinCode);
 
+        _startButton.BindOnClickButtonEvent(StartGame);
         _selectJobButton.BindOnClickButtonEvent(OpenSelectJobPopup);
         _exitJobButton.BindOnClickButtonEvent(OnClickExitButton);
 
@@ -45,6 +47,7 @@ public class RoomView : UIBase
 
         _copyButton.UnBindOnClickButtonEvent(CopyJoinCode);
         _selectJobButton.UnBindOnClickButtonEvent(OpenSelectJobPopup);
+        _startButton.UnBindOnClickButtonEvent(StartGame);
         _exitJobButton.UnBindOnClickButtonEvent(OnClickExitButton);
     }
 
@@ -84,6 +87,11 @@ public class RoomView : UIBase
         {
             selectPopup.OnJobSelected += UpdatePlayerSlot;
         }
+    }
+
+    private void StartGame()
+    {
+        _matchState.RequestStartGame();
     }
 
     private async void OnClickExitButton()
