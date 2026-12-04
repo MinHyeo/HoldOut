@@ -72,19 +72,8 @@ public class LobbyView : UIBase
     private async void OnClickCreateRoomButton()
     {
         // 방 만들어지는 동안 비활성화
-        _createRoomButton.SetInteractable(false);
         string name = _nameInput.text;
         UIManager.Instance.OpenCreateRoomPopup(name);
-
-        //bool isSuccess = await LobbyManager.Instance.CreateRoom(name);
-        //_createRoomButton.SetInteractable(true);
-
-        //// 룸 UI로 전환
-        //if (isSuccess)
-        //{
-        //    UIManager.Instance.CloseUI(UIRootType.MainUI, UIType.LobbyView);
-        //    UIManager.Instance.OpenUI(UIRootType.MainUI, UIType.RoomView);
-        //}
     }
 
     private void OnClickJoinRoomButton()
