@@ -5,7 +5,12 @@ using TMPro;
 
 public class JoinRoomPopup : UIBase
 {
-    [SerializeField] private TMP_InputField _joinCodeInputField;
+    [SerializeField] private TMP_InputField _hiddenInput;
+    [SerializeField] private TextMeshProUGUI[] _digitTexts;
+    [SerializeField] private Image[] _digitBoxs;
+    [SerializeField] private Sprite _activeBox;
+    [SerializeField] private Sprite _inactiveBox;
+
     [SerializeField] private UIButton _enterButton;
     [SerializeField] private UIButton _exitButton;
 
@@ -15,7 +20,12 @@ public class JoinRoomPopup : UIBase
 
     private void OnEnable()
     {
-        _joinCodeInputField.text = string.Empty;
+        _hiddenInput.text = string.Empty;
+        _hiddenInput.characterLimit = _digitTexts.Length;
+        _hiddenInput.contentType = TMP_InputField.ContentType.Alphanumeric;
+        _hiddenInput.onValueChanged.AddListener(HandleValueChanged);
+        _hiddenInput.ActivateInputField();
+        Refresh();
 
         _enterButton.BindOnClickButtonEvent(OnClickEnterButton);
         _exitButton.BindOnClickButtonEvent(OnClickExitButton);
@@ -23,8 +33,32 @@ public class JoinRoomPopup : UIBase
 
     private void OnDisable()
     {
+        _hiddenInput.onValueChanged.RemoveListener(HandleValueChanged);
+
         _enterButton.UnBindOnClickButtonEvent(OnClickEnterButton);
         _exitButton.UnBindOnClickButtonEvent(OnClickExitButton);
+    }
+
+    private void HandleValueChanged(string value)
+    {
+        string upper = value.ToUpper();
+        if (upper != value)
+        {
+            _hiddenInput.text = upper;
+            return;
+        }
+
+        Refresh();
+    }
+
+    private void Refresh()
+    {
+        string value = _hiddenInput.text;
+        for(int i = 0; i < _digitTexts.Length; i++)
+        {
+            _digitTexts[i].text = i < value.Length ? value[i].ToString() : string.Empty;
+            _digitBoxs[i].sprite = i == value.Length ? _activeBox : _inactiveBox;
+        }
     }
 
     public void OpenJoinRoomPopup(string name)
@@ -34,7 +68,7 @@ public class JoinRoomPopup : UIBase
 
     private async void OnClickEnterButton()
     {
-        string joinCode = _joinCodeInputField.text;
+        string joinCode = _hiddenInput.text;
 
         if(await LobbyManager.Instance.JoinRoomByCode(joinCode, _name))
         {
