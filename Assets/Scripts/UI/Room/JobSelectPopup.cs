@@ -39,7 +39,7 @@ public class JobSelectPopup : UIBase
         if (_jobSlotList.Count > 0)
             return;
 
-        var datas = GameDataManager.Instance.GetAllDataByLabel<JobData>(LabelType.Job);
+        var datas = GameDataManager.Instance.GetAllDataByType<JobData>();
 
         foreach(var data in datas)
         {

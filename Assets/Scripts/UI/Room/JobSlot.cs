@@ -36,7 +36,7 @@ public class JobSlot : MonoBehaviour
 
         _hpGauges.SetValue(10f / jobData.Hp);
         _atkGauges.SetValue(10f / jobData.Power);
-        _speedGauges.SetValue(10f / jobData.Speed);
+        _speedGauges.SetValue(10f / jobData.MoveSpeed);
 
         SetSelected(false);
     }
