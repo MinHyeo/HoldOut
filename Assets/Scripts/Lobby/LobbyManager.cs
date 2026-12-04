@@ -204,16 +204,30 @@ public class LobbyManager : SingletonBase<LobbyManager>
         return true;
     }
 
-    private async Task LeaveRoom()
+    public async Task LeaveRoom()
     {
         if (_currentLobby == null)
             return;
 
+        StopHeartbeat();
+
         try
         {
-            await LobbyService.Instance.RemovePlayerAsync(_currentLobby.Id, AuthenticationService.Instance.PlayerId);
+            if (NetworkManager.Singleton.IsHost)
+            {
+                await LobbyService.Instance.DeleteLobbyAsync(_currentLobby.Id);
+            }
+            else
+            {
+                await LobbyService.Instance.RemovePlayerAsync(_currentLobby.Id, _playerId);
+            }
         }
-        catch { }
+        catch (Exception e)
+        {
+            Debug.LogWarning($"[Lobby] 방 나가기 실패: {e.Message}");
+        }
+
+        await UnsubscribeLobbyEvents();
         _currentLobby = null;
     }
 

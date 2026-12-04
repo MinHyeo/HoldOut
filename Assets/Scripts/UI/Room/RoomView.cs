@@ -19,6 +19,7 @@ public class RoomView : UIBase
 
     [Header("버튼")]
     [SerializeField] private UIButton _selectJobButton;
+    [SerializeField] private UIButton _exitJobButton;
 
     private void OnEnable()
     {
@@ -31,6 +32,7 @@ public class RoomView : UIBase
         _copyButton.BindOnClickButtonEvent(CopyJoinCode);
 
         _selectJobButton.BindOnClickButtonEvent(OpenSelectJobPopup);
+        _exitJobButton.BindOnClickButtonEvent(OnClickExitButton);
 
         LobbyManager.Instance.OnRoomChanged += UpdatePlayerSlot;
         UpdatePlayerSlot(); 
@@ -43,6 +45,7 @@ public class RoomView : UIBase
 
         _copyButton.UnBindOnClickButtonEvent(CopyJoinCode);
         _selectJobButton.UnBindOnClickButtonEvent(OpenSelectJobPopup);
+        _exitJobButton.UnBindOnClickButtonEvent(OnClickExitButton);
     }
 
     private void CopyJoinCode()
@@ -81,5 +84,17 @@ public class RoomView : UIBase
         {
             selectPopup.OnJobSelected += UpdatePlayerSlot;
         }
+    }
+
+    private async void OnClickExitButton()
+    {
+        _exitJobButton.UnBindOnClickButtonEvent(OnClickExitButton);
+
+        await LobbyManager.Instance.LeaveRoom();
+
+        NetworkManager.Singleton.Shutdown();
+
+        UIManager.Instance.CloseUI(UIRootType.MainUI, UIType.RoomView);
+        UIManager.Instance.OpenUI(UIRootType.MainUI, UIType.LobbyView);
     }
 }

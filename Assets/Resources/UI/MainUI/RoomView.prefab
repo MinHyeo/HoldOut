@@ -2179,6 +2179,7 @@ MonoBehaviour:
   - {fileID: 15859264284243119}
   - {fileID: 3740653509826618399}
   _selectJobButton: {fileID: 2518300319912759046}
+  _exitJobButton: {fileID: 1996146096187547159}
 --- !u!1 &3285693001526609776
 GameObject:
   m_ObjectHideFlags: 0
