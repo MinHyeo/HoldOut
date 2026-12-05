@@ -3,9 +3,11 @@
 public class GameManager : SingletonBase<GameManager> 
 {
     [SerializeField] private MatchState _matchState;
+    [SerializeField] private MatchResult _matchResult;
     [SerializeField] private PartyProgress _partyProgress;
 
     public MatchState MatchState => _matchState;
+    public MatchResult MatchResult => _matchResult;
     public PartyProgress PartyProgress => _partyProgress;
 
     private void OnEnable()

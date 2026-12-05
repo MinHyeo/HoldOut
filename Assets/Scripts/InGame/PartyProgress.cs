@@ -8,6 +8,7 @@ public class PartyProgress : NetworkBehaviour
     public float MaxExp => _maxExp;
     public NetworkVariable<float> PartyExp = new(0);
     public NetworkVariable<int> Level = new(1);
+    public NetworkVariable<float> TotalExp = new(0);
 
     private readonly HashSet<ulong> _chosenClients = new();
 
@@ -36,6 +37,7 @@ public class PartyProgress : NetworkBehaviour
 
         Level.Value = 1;
         PartyExp.Value = 0;
+        TotalExp.Value = 0;
     }
 
     public void AddProgressExp(float exp)
@@ -44,6 +46,7 @@ public class PartyProgress : NetworkBehaviour
             return;
 
         PartyExp.Value += exp;
+        TotalExp.Value += exp;
         Debug.Log($"경험치 획득 : {exp}");
         if(PartyExp.Value >= _maxExp)
         {
