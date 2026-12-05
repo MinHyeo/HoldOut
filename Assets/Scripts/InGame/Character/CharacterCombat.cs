@@ -7,6 +7,9 @@ public class CharacterCombat : NetworkBehaviour
     private readonly List<Ability> _abilities = new();
     private readonly Dictionary<int, ProjectileEffect> _projectileEffects = new();
 
+    public readonly NetworkVariable<int> KillCount = new(0);
+    public readonly NetworkVariable<float> DamageDealt = new(0);
+
     public Character Character { get; private set; }
 
     public void InitAbilities(JobData data, Character character)
@@ -37,6 +40,18 @@ public class CharacterCombat : NetworkBehaviour
         {
             ability.Tick(Time.deltaTime);
             ability.OnUpdate(Time.deltaTime);
+        }
+    }
+
+    public void ReportDamage(float amount, bool isKill)
+    {
+        if (IsServer == false) 
+            return;
+
+        DamageDealt.Value += amount;
+        if (isKill)
+        {
+            KillCount.Value++;
         }
     }
 

@@ -68,7 +68,7 @@ public class ArcherAbility : Ability
             {
                 if (!arrow.HitMonsters.Add(monster)) continue;   // 이미 맞춘 적
 
-                monster.TakeDamage(_data.damage);
+                monster.TakeDamage(_data.damage, Owner);
 
                 if (arrow.RemainPierce <= 0)
                 {

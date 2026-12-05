@@ -1,5 +1,6 @@
 ﻿using System;
 using Unity.Netcode;
+using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody2D))]
@@ -120,14 +121,18 @@ public class Monster : NetworkBehaviour
         return nearest;
     }
 
-    public void TakeDamage(float damage)
+    public void TakeDamage(float damage, CharacterCombat attacker)
     {
-        if (!IsServer || !IsAlive)
+        if (IsServer == false || IsAlive == false)
             return;
 
         _hp.Value -= damage;
-        if (_hp.Value <= 0f)
+        bool isKill = _hp.Value <= 0f;
+        attacker?.ReportDamage(damage, isKill);
+        if (isKill)
+        {
             Die();
+        }
     }
 
     private void Die()

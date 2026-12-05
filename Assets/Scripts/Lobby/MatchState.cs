@@ -132,6 +132,7 @@ public class MatchState : NetworkBehaviour
             }
         }
 
+        GameManager.Instance.MatchResult.BuildResult();
         Phase.Value = GamePhase.Result;
         EndMatchRpc();
     }

@@ -84,7 +84,7 @@ public class MagicOrbAbility : Ability
         TargetFinder.FindInRange(center, _data.ExplosionRadius, _targets);
         float damage = _data.damage;
         foreach (Monster monster in _targets)
-            monster.TakeDamage(damage);
+            monster.TakeDamage(damage, Owner);
 
         Owner.ExplodeClientRpc(orb.Id, center, _data.ExplosionRadius, _data.ExplosionEffectPath);
     }
