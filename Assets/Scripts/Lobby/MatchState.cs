@@ -19,6 +19,9 @@ public class MatchState : NetworkBehaviour
     public NetworkVariable<GamePhase> Phase { get; } = new(GamePhase.Room);
     public NetworkVariable<bool> IsRoundPaused = new(false);
     public NetworkVariable<double> MatchStartTime { get; } = new(0);
+    // 레벨업 일시정지로 멈춘 시간 (끝난 일시정지들의 합, 진행 중인 일시정지의 시작 시각)
+    public NetworkVariable<double> PausedDuration { get; } = new(0);
+    public NetworkVariable<double> PauseStartTime { get; } = new(0);
     private NetworkList<RoomPlayerState> _players;
 
     public event Action OnPlayerChanged;
@@ -55,6 +58,7 @@ public class MatchState : NetworkBehaviour
     public override void OnNetworkDespawn()
     {
         _players.OnListChanged -= HandleListChanged;
+        IsRoundPaused.OnValueChanged -= HandleRoundPausedChanged;
 
         if (IsServer && NetworkManager != null)
         {
@@ -120,8 +124,21 @@ public class MatchState : NetworkBehaviour
 
         // 이전 판의 레벨업 일시정지가 남아 있지 않도록 먼저 해제
         IsRoundPaused.Value = false;
+        PausedDuration.Value = 0;
         Phase.Value = GamePhase.InGame;
         MatchStartTime.Value = NetworkManager.ServerTime.Time;
+    }
+
+    // 판이 시작된 뒤 실제로 진행된 시간 (레벨업 일시정지 시간 제외). 서버·클라이언트 모두 사용
+    public double GetElapsedTime()
+    {
+        double now = NetworkManager.ServerTime.Time;
+        double elapsed = now - MatchStartTime.Value - PausedDuration.Value;
+        if (IsRoundPaused.Value)
+        {
+            elapsed -= now - PauseStartTime.Value;
+        }
+        return Math.Max(0, elapsed);
     }
 
     // leavingClientId: 접속이 끊기는 중인 플레이어. 아직 목록에 남아 있을 수 있으므로 판정에서 뺀다.
@@ -218,6 +235,16 @@ public class MatchState : NetworkBehaviour
 
     private void HandleRoundPausedChanged(bool previous, bool current)
     {
+        // 서버: 일시정지 시간을 기록 (일시정지를 거는 곳이 여러 군데라 여기서 한 번에 처리)
+        if (IsServer && previous != current)
+        {
+            double now = NetworkManager.ServerTime.Time;
+            if (current)
+                PauseStartTime.Value = now;
+            else
+                PausedDuration.Value += now - PauseStartTime.Value;
+        }
+
         if (current)
         {
             UIManager.Instance.OpenUI(UIRootType.ContentUI, UIType.LevelUpContent);
