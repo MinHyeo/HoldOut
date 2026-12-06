@@ -20,7 +20,13 @@ public class Pool
 
     public GameObject Pop()
     {
-        return _pool.Get();
+        // 풀 밖에서 파괴된 오브젝트(씬 전환, 부모와 함께 파괴 등)는 버리고 다음 것을 꺼낸다
+        GameObject obj = _pool.Get();
+        while (obj == null)
+        {
+            obj = _pool.Get();
+        }
+        return obj;
     }
 
     public GameObject OnCreate()
@@ -32,6 +38,9 @@ public class Pool
 
     public void OnGet(GameObject gameObject)
     {
+        if (gameObject == null)
+            return;
+
         gameObject.SetActive(true);
     }
 

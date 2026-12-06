@@ -37,7 +37,8 @@ public class MatchResult : NetworkBehaviour
     public float TotalExpGained { get; private set; }
 
     // 서버: 결과를 계산해서 모든 클라이언트에 한 번에 전송
-    public void BuildResult()
+    // excludeClientId: 접속이 끊기는 중이라 결과에서 뺄 플레이어
+    public void BuildResult(ulong? excludeClientId = null)
     {
         if (IsServer == false)
             return;
@@ -51,7 +52,7 @@ public class MatchResult : NetworkBehaviour
 
         foreach (var client in NetworkManager.Singleton.ConnectedClientsList)
         {
-            if (client.PlayerObject == null)
+            if (client.ClientId == excludeClientId || client.PlayerObject == null)
                 continue;
 
             var character = client.PlayerObject.GetComponent<Character>();

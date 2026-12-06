@@ -29,6 +29,9 @@ public class GameObjectManager : SingletonBase<GameObjectManager>
 
     public void RequestDestroyObject(GameObject gameObject)
     {
+        // 다른 오브젝트(캐릭터 등)의 자식으로 붙어 있던 채로 반납되면
+        // 부모가 파괴될 때 같이 파괴되므로, 반납 전에 관리 루트로 옮긴다
+        gameObject.transform.SetParent(_rootTransform, false);
         _poolManager.Push(gameObject);
     }
 

@@ -14,6 +14,8 @@ public class CharacterHealth : NetworkBehaviour
     public bool IsFull => _hp.Value >= _maxHp.Value;
     public float ReviveProgress => _reviveProgress.Value;
     private const float ReviveDuration = 3f;   // 3초 누르고 있으면 부활
+    private const float ReviveDecayPerSecond = 1f;   // 아무도 살리지 않을 때 초당 감소량
+    private int _lastReviveTickFrame = -1;
 
     public event Action<float, float> OnHpChanged;
 
@@ -81,10 +83,30 @@ public class CharacterHealth : NetworkBehaviour
         Debug.Log($"공격 받음 : {_hp.Value}");
     }
 
+    private void Update()
+    {
+        // 부활이 끊기면 진행도가 서서히 줄어든다 (직전 프레임까지 누가 살리고 있었으면 유지)
+        if (!IsServer || !IsDowned || _reviveProgress.Value <= 0f)
+            return;
+
+        if (_lastReviveTickFrame >= Time.frameCount - 1)
+            return;
+
+        if (GameManager.Instance.MatchState.IsRoundPaused.Value)
+            return;
+
+        _reviveProgress.Value = Mathf.Max(0f, _reviveProgress.Value - ReviveDecayPerSecond * Time.deltaTime);
+    }
+
     public void TickRevive(float deltaTime)
     {
         if (!IsServer || !IsDowned)
             return;
+
+        // 한 프레임에 한 번만 진행 (여러 명이 동시에 살려도 속도는 같다)
+        if (_lastReviveTickFrame == Time.frameCount)
+            return;
+        _lastReviveTickFrame = Time.frameCount;
 
         _reviveProgress.Value = Mathf.Min(ReviveDuration, _reviveProgress.Value + deltaTime);
         if (_reviveProgress.Value >= ReviveDuration)

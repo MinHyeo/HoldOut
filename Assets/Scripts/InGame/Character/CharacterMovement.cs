@@ -50,8 +50,15 @@ public class CharacterMovement : NetworkBehaviour
 
     private void FixedUpdate()
     {
-        if (IsOwner == false || GameManager.Instance.MatchState.IsRoundPaused.Value)
+        if (IsOwner == false)
             return;
+
+        // 일시정지 중엔 남은 속도로 미끄러지지 않도록 정지시킨다
+        if (GameManager.Instance.MatchState.IsRoundPaused.Value)
+        {
+            _rigid.linearVelocity = Vector2.zero;
+            return;
+        }
 
         _rigid.linearVelocity = _input.normalized * _moveSpeed.Value;
 

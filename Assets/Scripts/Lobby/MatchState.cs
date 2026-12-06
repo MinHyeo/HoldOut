@@ -13,7 +13,8 @@ public enum GamePhase : byte
 
 public class MatchState : NetworkBehaviour
 {
-    private const string _defalutJobId = "Job_Random";
+    public const string RandomJobId = "Job_Random";
+    private const string _defalutJobId = RandomJobId;
 
     public NetworkVariable<GamePhase> Phase { get; } = new(GamePhase.Room);
     public NetworkVariable<bool> IsRoundPaused = new(false);
@@ -117,14 +118,24 @@ public class MatchState : NetworkBehaviour
         if (IsServer == false)
             return;
 
+        // 이전 판의 레벨업 일시정지가 남아 있지 않도록 먼저 해제
+        IsRoundPaused.Value = false;
         Phase.Value = GamePhase.InGame;
         MatchStartTime.Value = NetworkManager.ServerTime.Time;
     }
 
-    public void CheckAllDowned()
+    // leavingClientId: 접속이 끊기는 중인 플레이어. 아직 목록에 남아 있을 수 있으므로 판정에서 뺀다.
+    public void CheckAllDowned(ulong? leavingClientId = null)
     {
+        // 이미 결과 처리된 뒤의 다운(남은 캐릭터 등)으로 결과를 다시 만들지 않는다
+        if (Phase.Value != GamePhase.InGame)
+            return;
+
         foreach (var client in NetworkManager.ConnectedClientsList)
         {
+            if (client.ClientId == leavingClientId)
+                continue;
+
             if (client.PlayerObject != null && client.PlayerObject.TryGetComponent(out CharacterHealth health)
                 && health.IsDowned == false)
             {
@@ -134,7 +145,8 @@ public class MatchState : NetworkBehaviour
 
         // 순서 주의: Phase가 Result로 바뀌면 CharacterSpawner가 즉시 캐릭터를 Despawn하므로
         // 캐릭터 데이터가 살아있을 때 먼저 결과를 만들어야 한다.
-        GameManager.Instance.MatchResult.BuildResult(); // 결과 데이터 + 결과창 오픈을 RPC 하나로 전송
+        GameManager.Instance.MatchResult.BuildResult(leavingClientId); // 결과 데이터 + 결과창 오픈을 RPC 하나로 전송
+        IsRoundPaused.Value = false;                    // 레벨업 창이 결과창 위에 남지 않도록
         Phase.Value = GamePhase.Result;
     }
 
@@ -196,6 +208,12 @@ public class MatchState : NetworkBehaviour
         {
             _players.RemoveAt(index);
         }
+
+        // 게임 중 마지막 생존자가 나가면, 남은 인원이 전원 다운인지 다시 확인해 결과로 넘긴다
+        if (NetworkManager.ShutdownInProgress == false)
+        {
+            CheckAllDowned(clientId);
+        }
     }
 
     private void HandleRoundPausedChanged(bool previous, bool current)
@@ -203,6 +221,11 @@ public class MatchState : NetworkBehaviour
         if (current)
         {
             UIManager.Instance.OpenUI(UIRootType.ContentUI, UIType.LevelUpContent);
+        }
+        else
+        {
+            // 일시정지가 풀리면(전원 선택 / 판 종료 / 새 판 시작) 모든 클라이언트에서 레벨업 창을 닫는다
+            UIManager.Instance.CloseUI(UIRootType.ContentUI, UIType.LevelUpContent);
         }
     }
 
