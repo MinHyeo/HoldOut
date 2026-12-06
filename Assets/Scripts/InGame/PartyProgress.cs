@@ -12,6 +12,11 @@ public class PartyProgress : NetworkBehaviour
 
     private readonly HashSet<ulong> _chosenClients = new();
 
+    // 한 번에 여러 레벨이 오르면 카드 선택을 레벨 수만큼 차례로 진행한다
+    private int _pendingLevelUps;
+    // 일시정지를 푼 틱. 같은 틱에 다시 걸면 클라이언트가 해제를 못 받아 레벨업 창이 새로 열리지 않는다
+    private int _resumedTick = -1;
+
     public override void OnNetworkSpawn()
     {
         GameManager.Instance.MatchState.Phase.OnValueChanged += HandlePhaseChaged;
@@ -60,6 +65,8 @@ public class PartyProgress : NetworkBehaviour
         PartyExp.Value = 0;
         TotalExp.Value = 0;
         _chosenClients.Clear();
+        _pendingLevelUps = 0;
+        _resumedTick = -1;
     }
 
     public void AddProgressExp(float exp)
@@ -70,12 +77,36 @@ public class PartyProgress : NetworkBehaviour
         PartyExp.Value += exp;
         TotalExp.Value += exp;
         Debug.Log($"경험치 획득 : {exp}");
-        if(PartyExp.Value >= _maxExp)
+        while (PartyExp.Value >= _maxExp)
         {
             Level.Value++;
             PartyExp.Value -= _maxExp;
-            GameManager.Instance.MatchState.IsRoundPaused.Value = true;
+            _pendingLevelUps++;
         }
+
+        TryStartLevelUp();
+    }
+
+    private void Update()
+    {
+        if (IsServer && _pendingLevelUps > 0)
+        {
+            TryStartLevelUp();
+        }
+    }
+
+    private void TryStartLevelUp()
+    {
+        var matchState = GameManager.Instance.MatchState;
+        if (_pendingLevelUps <= 0 || matchState.IsRoundPaused.Value || matchState.Phase.Value != GamePhase.InGame)
+            return;
+
+        // 직전 선택을 끝낸 해제(false)가 클라이언트에 전달될 틈을 둔다
+        if (NetworkManager.ServerTime.Tick <= _resumedTick + 1)
+            return;
+
+        _pendingLevelUps--;
+        matchState.IsRoundPaused.Value = true;
     }
 
     public bool HasChosen(ulong clientId) => _chosenClients.Contains(clientId);
@@ -103,6 +134,7 @@ public class PartyProgress : NetworkBehaviour
         }
 
         _chosenClients.Clear();
+        _resumedTick = NetworkManager.Singleton.ServerTime.Tick;
         GameManager.Instance.MatchState.IsRoundPaused.Value = false;
     }
 }
