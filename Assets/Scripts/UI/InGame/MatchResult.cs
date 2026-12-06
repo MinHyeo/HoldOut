@@ -46,7 +46,7 @@ public class MatchResult : NetworkBehaviour
         var matchState = GameManager.Instance.MatchState;
         var records = new List<PlayerResultData>();
 
-        float elapsed = (float)(NetworkManager.ServerTime.Time - matchState.MatchStartTime.Value);
+        float elapsed = (float)matchState.GetElapsedTime();
 
         int totalKills = 0;
 
@@ -65,7 +65,7 @@ public class MatchResult : NetworkBehaviour
                 JobId = character.JobId.Value,
                 KillCount = combat.KillCount.Value,
                 DamageDealt = combat.DamageDealt.Value,
-                ExpGained = GameManager.Instance.PartyProgress.PartyExp.Value
+                ExpGained = combat.ExpGained
             };
 
             records.Add(record);

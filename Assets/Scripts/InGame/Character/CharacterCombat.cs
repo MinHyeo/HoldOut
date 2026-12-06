@@ -10,6 +10,9 @@ public class CharacterCombat : NetworkBehaviour
     public readonly NetworkVariable<int> KillCount = new(0);
     public readonly NetworkVariable<float> DamageDealt = new(0);
 
+    // 이 캐릭터가 처치해서 파티에 기여한 경험치 (서버 전용, 결과창 개인별 EXP)
+    public float ExpGained { get; private set; }
+
     public Character Character { get; private set; }
 
     public void InitAbilities(JobData data, Character character)
@@ -43,15 +46,16 @@ public class CharacterCombat : NetworkBehaviour
         }
     }
 
-    public void ReportDamage(float amount, bool isKill)
+    public void ReportDamage(float amount, bool isKill, float killExp = 0f)
     {
-        if (IsServer == false) 
+        if (IsServer == false)
             return;
 
         DamageDealt.Value += amount;
         if (isKill)
         {
             KillCount.Value++;
+            ExpGained += killExp;
         }
     }
 

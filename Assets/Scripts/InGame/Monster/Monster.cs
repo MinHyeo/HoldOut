@@ -127,7 +127,7 @@ public class Monster : NetworkBehaviour
 
         _hp.Value -= damage;
         bool isKill = _hp.Value <= 0f;
-        attacker?.ReportDamage(damage, isKill);
+        attacker?.ReportDamage(damage, isKill, _exp);
         if (isKill)
         {
             Die();
