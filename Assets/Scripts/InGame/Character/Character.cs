@@ -10,6 +10,22 @@ public class Character : NetworkBehaviour
     public NetworkVariable<FixedString64Bytes> JobId;
     public CharacterStats Stats { get; private set; } = new();
 
+    // 이 기기에서 스폰돼 있는 캐릭터 목록 (HUD용). 클라이언트에서는 다른 플레이어 캐릭터가
+    // "게임 시작" 신호보다 늦게 도착할 수 있으므로, HUD는 이 목록과 이벤트로 슬롯을 만든다.
+    private static readonly System.Collections.Generic.List<Character> _spawnedCharacters = new();
+    public static System.Collections.Generic.IReadOnlyList<Character> SpawnedCharacters => _spawnedCharacters;
+    public static event System.Action<Character> OnCharacterSpawned;
+    public static event System.Action<Character> OnCharacterDespawned;
+
+    // 도메인 리로드를 끈 상태로 Play Mode에 다시 들어와도 이전 판의 목록이 남지 않게 한다
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        _spawnedCharacters.Clear();
+        OnCharacterSpawned = null;
+        OnCharacterDespawned = null;
+    }
+
     private JobData _jobData;
     private bool _wasDowned = false;
     private int _downTriggerHash = Animator.StringToHash("Down");
@@ -19,6 +35,9 @@ public class Character : NetworkBehaviour
     private const float DefaultReviveRange = 1.1f;
     private const float ReviveRangeTolerance = 0.5f;   // 클라이언트 위치 지연 허용치
     private CharacterHealth _reviveTarget;
+
+    // 스폰 전에 서버가 정해 둔 직업. 스폰 전에는 NetworkVariable에 쓸 수 없어서 OnNetworkSpawn에서 넣는다.
+    private string _initialJobId;
 
     // Component
     private Animator _anim;
@@ -70,12 +89,28 @@ public class Character : NetworkBehaviour
         return (target.transform.position - transform.position).sqrMagnitude <= range * range;
     }
 
+    // 서버: Spawn 직전에 호출
+    public void SetInitialJob(string jobId)
+    {
+        _initialJobId = jobId;
+    }
+
     public override void OnNetworkSpawn()
     {
+        // 서버가 OnNetworkSpawn 안에서 쓴 값은 클라이언트 최초 동기화에 같이 실려 간다
+        if (IsServer && string.IsNullOrEmpty(_initialJobId) == false)
+        {
+            JobId.Value = _initialJobId;
+            _initialJobId = null;
+        }
+
         ApplyJob(JobId.Value.ToString());
         JobId.OnValueChanged += HandleJobChanged;
         Stats.OnValueChanged += ApplyStats;
         _health.OnHpChanged += HandleHpChanged;
+
+        _spawnedCharacters.Add(this);
+        OnCharacterSpawned?.Invoke(this);
     }
 
     public override void OnNetworkDespawn()
@@ -84,6 +119,9 @@ public class Character : NetworkBehaviour
         Stats.OnValueChanged -= ApplyStats;
         _health.OnHpChanged -= HandleHpChanged;
         _reviveTarget = null;
+
+        _spawnedCharacters.Remove(this);
+        OnCharacterDespawned?.Invoke(this);
     }
 
     private void HandleJobChanged(FixedString64Bytes previous, FixedString64Bytes current)

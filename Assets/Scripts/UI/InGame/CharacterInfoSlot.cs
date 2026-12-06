@@ -1,5 +1,5 @@
 ﻿using TMPro;
-using Unity.Netcode;
+using Unity.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -10,6 +10,7 @@ public class CharacterInfoSlot : MonoBehaviour
     [SerializeField] private GameObject _reviveIcon;
     [SerializeField] private Slider _hpSlider;
 
+    private Character _character;
     private CharacterHealth _health;
 
     private void OnDisable()
@@ -19,23 +20,45 @@ public class CharacterInfoSlot : MonoBehaviour
             _health.OnHpChanged -= HandleHpChanged;
             _health = null;
         }
+
+        if (_character != null)
+        {
+            _character.JobId.OnValueChanged -= HandleJobChanged;
+            _character = null;
+        }
     }
 
-    public void SetSlot(NetworkClient client)
+    public void SetSlot(Character character)
     {
-        var character = client.PlayerObject.GetComponent<Character>();
         if (character == null)
             return;
 
-        var jobId = character.JobId.Value.ToString();
-        JobData jobData = GameDataManager.Instance.GetData<JobData>(jobId);
-        _icon.sprite = jobData.JobFaceIcon;
+        _character = character;
+        _character.JobId.OnValueChanged += HandleJobChanged;
+        ApplyJobIcon(character.JobId.Value.ToString());
 
-        _nameText.text = GameManager.Instance.MatchState.GetPlayerName(client.ClientId);
+        _nameText.text = GameManager.Instance.MatchState.GetPlayerName(character.OwnerClientId);
 
         _health = character.GetComponent<CharacterHealth>();
-        _health.OnHpChanged += HandleHpChanged;
-        HandleHpChanged(_health.Hp, _health.MaxHp);
+        if (_health != null)
+        {
+            _health.OnHpChanged += HandleHpChanged;
+            HandleHpChanged(_health.Hp, _health.MaxHp);
+        }
+    }
+
+    private void HandleJobChanged(FixedString64Bytes previous, FixedString64Bytes current)
+    {
+        ApplyJobIcon(current.ToString());
+    }
+
+    private void ApplyJobIcon(string jobId)
+    {
+        JobData jobData = GameDataManager.Instance.GetData<JobData>(jobId);
+        if (jobData != null)
+        {
+            _icon.sprite = jobData.JobFaceIcon;
+        }
     }
 
     private void HandleHpChanged(float hp, float maxHp)
@@ -43,6 +66,7 @@ public class CharacterInfoSlot : MonoBehaviour
         _hpSlider.maxValue = maxHp;
         _hpSlider.value = hp;
 
-        _reviveIcon.SetActive(hp <= 0);
+        // 직업 능력치가 적용되기 전(maxHp 0)에는 쓰러짐 표시를 하지 않는다
+        _reviveIcon.SetActive(maxHp > 0f && hp <= 0f);
     }
 }
