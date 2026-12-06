@@ -16,6 +16,7 @@ public class ResultView : UIBase
     private void OnEnable()
     {
         var result = GameManager.Instance.MatchResult;
+        Debug.Log($"{result.ElapsedTime / 60f}");
 
         int minutes = Mathf.FloorToInt(result.ElapsedTime / 60f);
         int seconds = Mathf.FloorToInt(result.ElapsedTime % 60f);

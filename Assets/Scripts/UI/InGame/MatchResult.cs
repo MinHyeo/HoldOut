@@ -27,32 +27,33 @@ public struct PlayerResultData : INetworkSerializable, IEquatable<PlayerResultDa
 
 public class MatchResult : NetworkBehaviour
 {
-    private readonly NetworkList<PlayerResultData> _playerResults = new();
-    private readonly NetworkVariable<float> _elapsedTime = new(0f);
-    private readonly NetworkVariable<int> _reachedLevel = new(0);
-    private readonly NetworkVariable<int> _totalKillCount = new(0);
-    private readonly NetworkVariable<float> _totalExpGained = new(0f);
+    // 서버가 RPC로 보내준 결과를 각 클라이언트(호스트 포함)가 로컬에 보관
+    private readonly List<PlayerResultData> _playerResults = new();
 
-    public NetworkList<PlayerResultData> PlayerResults => _playerResults;
-    public float ElapsedTime => _elapsedTime.Value;
-    public int ReachedLevel => _reachedLevel.Value;
-    public int TotalKillCount => _totalKillCount.Value;
-    public float TotalExpGained => _totalExpGained.Value;
+    public IReadOnlyList<PlayerResultData> PlayerResults => _playerResults;
+    public float ElapsedTime { get; private set; }
+    public int ReachedLevel { get; private set; }
+    public int TotalKillCount { get; private set; }
+    public float TotalExpGained { get; private set; }
 
+    // 서버: 결과를 계산해서 모든 클라이언트에 한 번에 전송
     public void BuildResult()
     {
-        if (!IsServer) return;
+        if (IsServer == false)
+            return;
 
         var matchState = GameManager.Instance.MatchState;
-        _playerResults.Clear();
+        var records = new List<PlayerResultData>();
 
-        double elapsed = NetworkManager.ServerTime.Time - matchState.MatchStartTime.Value;
-        _elapsedTime.Value = (float)elapsed;
+        float elapsed = (float)(NetworkManager.ServerTime.Time - matchState.MatchStartTime.Value);
 
         int totalKills = 0;
 
         foreach (var client in NetworkManager.Singleton.ConnectedClientsList)
         {
+            if (client.PlayerObject == null)
+                continue;
+
             var character = client.PlayerObject.GetComponent<Character>();
             var combat = character.GetComponent<CharacterCombat>();
 
@@ -66,12 +67,31 @@ public class MatchResult : NetworkBehaviour
                 ExpGained = GameManager.Instance.PartyProgress.PartyExp.Value
             };
 
-            _playerResults.Add(record);
+            records.Add(record);
             totalKills += record.KillCount;
         }
 
-        _totalKillCount.Value = totalKills;
-        _reachedLevel.Value = GameManager.Instance.PartyProgress.Level.Value;
-        _totalExpGained.Value = GameManager.Instance.PartyProgress.TotalExp.Value;
+        int reachedLevel = GameManager.Instance.PartyProgress.Level.Value;
+        float totalExp = GameManager.Instance.PartyProgress.TotalExp.Value;
+
+        ShowResultRpc(records.ToArray(), elapsed, reachedLevel, totalKills, totalExp);
+    }
+
+    // 데이터와 "결과창 열기"를 같은 메시지로 보내서 도착 순서 문제를 없앰
+    [Rpc(SendTo.ClientsAndHost)]
+    private void ShowResultRpc(PlayerResultData[] players, float elapsedTime, int reachedLevel,
+        int totalKillCount, float totalExpGained)
+    {
+        _playerResults.Clear();
+        _playerResults.AddRange(players);
+        ElapsedTime = elapsedTime;
+        ReachedLevel = reachedLevel;
+        TotalKillCount = totalKillCount;
+        TotalExpGained = totalExpGained;
+
+        // 이미 열려 있어도 OnEnable이 다시 불리도록 닫았다가 연다
+        UIManager.Instance.CloseUI(UIRootType.MainUI, UIType.HudView);
+        UIManager.Instance.CloseUI(UIRootType.MainUI, UIType.ResultView);
+        UIManager.Instance.OpenUI(UIRootType.MainUI, UIType.ResultView);
     }
 }

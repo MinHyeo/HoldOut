@@ -132,9 +132,10 @@ public class MatchState : NetworkBehaviour
             }
         }
 
-        GameManager.Instance.MatchResult.BuildResult();
+        // 순서 주의: Phase가 Result로 바뀌면 CharacterSpawner가 즉시 캐릭터를 Despawn하므로
+        // 캐릭터 데이터가 살아있을 때 먼저 결과를 만들어야 한다.
+        GameManager.Instance.MatchResult.BuildResult(); // 결과 데이터 + 결과창 오픈을 RPC 하나로 전송
         Phase.Value = GamePhase.Result;
-        EndMatchRpc();
     }
 
     // 서버
@@ -179,13 +180,6 @@ public class MatchState : NetworkBehaviour
 
         player.JobId = jobId;
         _players[index] = player;
-    }
-
-    [Rpc(SendTo.ClientsAndHost)]
-    private void EndMatchRpc(RpcParams rpcParams = default)
-    {
-        UIManager.Instance.CloseUI(UIRootType.MainUI, UIType.HudView);
-        UIManager.Instance.OpenUI(UIRootType.MainUI, UIType.ResultView);
     }
 
     // 내부 처리
