@@ -68,7 +68,18 @@ public class MonsterSpawner : MonoBehaviour
 
     private void Update()
     {
-        if (_running == false || GameManager.Instance.MatchState.IsRoundPaused.Value)
+        if (_running == false)
+            return;
+
+        // Play Mode 종료 / 연결 종료 중에는 NetworkManager나 GameManager가 먼저 사라질 수 있다
+        var networkManager = NetworkManager.Singleton;
+        if (networkManager == null || networkManager.IsListening == false || GameManager.Instance == null)
+        {
+            _running = false;
+            return;
+        }
+
+        if (GameManager.Instance.MatchState.IsRoundPaused.Value)
             return;
 
         _elapsed += Time.deltaTime;
