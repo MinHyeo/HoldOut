@@ -22,6 +22,9 @@ public class RoomView : UIBase
     [SerializeField] private UIButton _selectJobButton;
     [SerializeField] private UIButton _exitJobButton;
 
+    // 방장이 아니면 시작 버튼이 숨겨지므로, 캐릭터 선택 버튼을 가운데로 옮긴다
+    private float _selectJobButtonX = float.NaN;
+
     private void OnEnable()
     {
         _matchState = GameManager.Instance.MatchState;
@@ -60,7 +63,13 @@ public class RoomView : UIBase
     {
         List<RoomPlayerState> players = _matchState.GetPlayers();
         // 게임 시작은 방장만 할 수 있다
-        _startButton.gameObject.SetActive(NetworkManager.Singleton.IsHost);
+        bool isLocalHost = NetworkManager.Singleton.IsHost;
+        _startButton.gameObject.SetActive(isLocalHost);
+
+        var selectRect = (RectTransform)_selectJobButton.transform;
+        if (float.IsNaN(_selectJobButtonX))
+            _selectJobButtonX = selectRect.anchoredPosition.x;
+        selectRect.anchoredPosition = new Vector2(isLocalHost ? _selectJobButtonX : 0f, selectRect.anchoredPosition.y);
         ulong localId = NetworkManager.Singleton.LocalClientId;
 
         for(int i = 0; i < _playerSlotList.Count; i++)

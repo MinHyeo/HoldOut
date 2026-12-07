@@ -78,8 +78,7 @@ public class JoinRoomPopup : UIBase
         }
         else
         {
-            Debug.LogWarning("방 입장 실패");
-            _errorMessagText.Show("Not Find Room");
+            _errorMessagText.Show(LobbyManager.Instance.LastJoinError ?? "방에 입장하지 못했습니다.");
         }
     }
 

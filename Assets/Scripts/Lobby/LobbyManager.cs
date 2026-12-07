@@ -144,8 +144,12 @@ public class LobbyManager : SingletonBase<LobbyManager>
         }
     }
 
+    // 마지막 코드 입장 실패 이유 (입장 팝업에 표시)
+    public string LastJoinError { get; private set; }
+
     public async Task<bool> JoinRoomByCode(string joinCode, string playerName)
     {
+        LastJoinError = null;
         try
         {
             var options = new JoinLobbyByCodeOptions
@@ -164,12 +168,28 @@ public class LobbyManager : SingletonBase<LobbyManager>
 
             Lobby joinRoom = await LobbyService.Instance.JoinLobbyByCodeAsync(joinCode, options);
             bool isConnected = await TryConnectRoom(joinRoom, playerName);
+            if (isConnected == false)
+                LastJoinError = "방에 연결하지 못했습니다. 다시 시도해 주세요.";
 
             return isConnected;
+        }
+        catch (LobbyServiceException e)
+        {
+            Debug.LogWarning($"[Lobby] 입장 실패: {e.Reason} {e.Message}");
+            LastJoinError = e.Reason switch
+            {
+                LobbyExceptionReason.LobbyLocked => "게임이 진행 중인 방이라 입장할 수 없습니다.",
+                LobbyExceptionReason.LobbyFull => "방이 가득 찼습니다.",
+                LobbyExceptionReason.LobbyNotFound or LobbyExceptionReason.InvalidJoinCode
+                    or LobbyExceptionReason.ValidationError => "방을 찾을 수 없습니다. 코드를 확인해 주세요.",
+                _ => "방에 입장하지 못했습니다. 다시 시도해 주세요."
+            };
+            return false;
         }
         catch (Exception e)
         {
             Debug.LogError(e);
+            LastJoinError = "방에 입장하지 못했습니다. 다시 시도해 주세요.";
             return false;
         }
     }

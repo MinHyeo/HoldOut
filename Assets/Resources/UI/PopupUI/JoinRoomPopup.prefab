@@ -3014,7 +3014,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uB2EB\uAE30"
+  m_text: "\uCDE8\uC18C"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 0a49e46a1ec887241add6431bf9ba029, type: 2}
   m_sharedMaterial: {fileID: -610010529744723606, guid: 0a49e46a1ec887241add6431bf9ba029, type: 2}
