@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class JobSelectPopup : UIBase
@@ -8,6 +9,9 @@ public class JobSelectPopup : UIBase
 
     [SerializeField] private GameObject _jobSlotPerfab;
     [SerializeField] private Transform _content;
+
+    // 슬롯 표시 순서. 목록에 없는 직업은 맨 뒤에 붙는다
+    [SerializeField] private string[] _jobOrder = { "Job_Warrior", "Job_Archer", "Job_Medic", "Job_Random" };
 
     [SerializeField] private UIButton _selectButton;
     [SerializeField] private UIButton _cancelButton;
@@ -39,7 +43,8 @@ public class JobSelectPopup : UIBase
         if (_jobSlotList.Count > 0)
             return;
 
-        var datas = GameDataManager.Instance.GetAllDataByType<JobData>();
+        var datas = GameDataManager.Instance.GetAllDataByType<JobData>()
+            .OrderBy(data => OrderOf(data.Id));
 
         foreach(var data in datas)
         {
@@ -50,6 +55,12 @@ public class JobSelectPopup : UIBase
             _jobSlotList.Add(data.Id, slot);
             slot.OnClickJobButton += SelectJob;
         }
+    }
+
+    private int OrderOf(string jobId)
+    {
+        int index = Array.IndexOf(_jobOrder, jobId);
+        return index >= 0 ? index : int.MaxValue;
     }
 
     private void SelectJob(JobSlot slot)
