@@ -48,6 +48,7 @@ public class ResultView : UIBase
 
     private void OnClickBackToLobbyButton()
     {
-        // MatchState.Phase를 Room으로 되돌리는 RPC 필요 (Restart와 다른 경로)
+        // 서버가 Phase를 Room으로 바꾸면 GameManager가 모든 클라이언트의 화면을 방으로 전환한다
+        GameManager.Instance.MatchState.RequestReturnToRoom();
     }
 }

@@ -27,6 +27,16 @@ public class GameManager : SingletonBase<GameManager>
             UIManager.Instance.CloseUI(UIRootType.MainUI, UIType.RoomView);
             UIManager.Instance.CloseUI(UIRootType.MainUI, UIType.ResultView);
             UIManager.Instance.OpenUI(UIRootType.MainUI, UIType.HudView);
+            return;
+        }
+
+        // 결과창에서 "로비로" → 모든 플레이어가 같은 방 화면으로 돌아간다
+        if (previous == GamePhase.Result && current == GamePhase.Room)
+        {
+            UIManager.Instance.CloseUI(UIRootType.ContentUI, UIType.LevelUpContent);
+            UIManager.Instance.CloseUI(UIRootType.MainUI, UIType.HudView);
+            UIManager.Instance.CloseUI(UIRootType.MainUI, UIType.ResultView);
+            UIManager.Instance.OpenUI(UIRootType.MainUI, UIType.RoomView);
         }
     }
 }

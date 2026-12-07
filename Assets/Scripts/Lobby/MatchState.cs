@@ -141,6 +141,12 @@ public class MatchState : NetworkBehaviour
         return Math.Max(0, elapsed);
     }
 
+    // 결과창 -> 같은 방으로 복귀. 누가 눌러도 파티 전체가 방(직업 선택 화면)으로 돌아간다.
+    public void RequestReturnToRoom()
+    {
+        ReturnToRoomRpc();
+    }
+
     // leavingClientId: 접속이 끊기는 중인 플레이어. 아직 목록에 남아 있을 수 있으므로 판정에서 뺀다.
     public void CheckAllDowned(ulong? leavingClientId = null)
     {
@@ -190,6 +196,21 @@ public class MatchState : NetworkBehaviour
             PlayerName = playerName,
             JobId = _defalutJobId
         });
+    }
+
+    [Rpc(SendTo.Server)]
+    private void ReturnToRoomRpc(RpcParams rpcParams = default)
+    {
+        // 결과 화면일 때만 (여러 명이 동시에 눌러도 한 번만 처리)
+        if (Phase.Value != GamePhase.Result)
+            return;
+
+        ulong sender = rpcParams.Receive.SenderClientId;
+        if (IndexOf(sender) < 0)
+            return;
+
+        IsRoundPaused.Value = false;
+        Phase.Value = GamePhase.Room;
     }
 
     [Rpc(SendTo.Server)]
