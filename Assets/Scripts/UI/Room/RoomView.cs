@@ -27,8 +27,8 @@ public class RoomView : UIBase
         _matchState = GameManager.Instance.MatchState;
         _matchState.OnPlayerChanged += UpdatePlayerSlot;
 
-        _roomNameText.text = LobbyManager.Instance.CurrentLobby.Name;
-        string code = LobbyManager.Instance.CurrentLobby.LobbyCode;
+        _roomNameText.text = LobbyManager.Instance.CurrentLobby?.Name ?? string.Empty;
+        string code = LobbyManager.Instance.CurrentLobby?.LobbyCode ?? string.Empty;
         _joinCodeText.text = code;
         _copyButton.BindOnClickButtonEvent(CopyJoinCode);
 
@@ -59,6 +59,8 @@ public class RoomView : UIBase
     private void UpdatePlayerSlot()
     {
         List<RoomPlayerState> players = _matchState.GetPlayers();
+        // 게임 시작은 방장만 할 수 있다
+        _startButton.gameObject.SetActive(NetworkManager.Singleton.IsHost);
         ulong localId = NetworkManager.Singleton.LocalClientId;
 
         for(int i = 0; i < _playerSlotList.Count; i++)
@@ -69,7 +71,7 @@ public class RoomView : UIBase
                 string name = player.PlayerName.ToString();
                 string jobId = player.JobId.ToString();
                 bool isMe = player.ClientId == localId;
-                bool isHost = NetworkManager.Singleton.IsHost;
+                bool isHost = player.ClientId == NetworkManager.ServerClientId;   // 이 슬롯의 플레이어가 방장인지
 
                 _playerSlotList[i].SetSlot(name, jobId, isHost, isMe);
             }

@@ -23,6 +23,8 @@ public class MatchState : NetworkBehaviour
     public NetworkVariable<double> PausedDuration { get; } = new(0);
     public NetworkVariable<double> PauseStartTime { get; } = new(0);
     private NetworkList<RoomPlayerState> _players;
+    // 서버 전용: 클라이언트 ID -> 로비 플레이어 ID (튕긴 플레이어를 로비에서 정리할 때 사용)
+    private readonly System.Collections.Generic.Dictionary<ulong, string> _lobbyPlayerIds = new();
 
     public event Action OnPlayerChanged;
 
@@ -40,6 +42,7 @@ public class MatchState : NetworkBehaviour
         if (IsServer)
         {
             _players.Clear();
+            _lobbyPlayerIds.Clear();
             Phase.Value = GamePhase.Room;
 
             NetworkManager.OnClientDisconnectCallback += HandleClientDisconnected;
@@ -49,7 +52,9 @@ public class MatchState : NetworkBehaviour
         if (IsClient)
         {
             string name = LobbyManager.Instance.LocalPlayerName;
-            RegisterPlayerRpc(ToFixedName(name));
+            var auth = Unity.Services.Authentication.AuthenticationService.Instance;
+            string lobbyPlayerId = auth != null && auth.IsSignedIn ? auth.PlayerId : string.Empty;
+            RegisterPlayerRpc(ToFixedName(name), lobbyPlayerId);
         }
 
         OnPlayerChanged?.Invoke();
@@ -177,7 +182,7 @@ public class MatchState : NetworkBehaviour
 
     // RPC
     [Rpc(SendTo.Server)]
-    private void RegisterPlayerRpc(FixedString64Bytes playerName, RpcParams rpcParams = default)
+    private void RegisterPlayerRpc(FixedString64Bytes playerName, FixedString64Bytes lobbyPlayerId, RpcParams rpcParams = default)
     {
         // 이미 플레이어 목록에 있으면 반환
         ulong sender = rpcParams.Receive.SenderClientId;
@@ -186,9 +191,11 @@ public class MatchState : NetworkBehaviour
 
         if (Phase.Value != GamePhase.Room)
         {
-            NetworkManager.DisconnectClient(sender, "지금은 입장할 수 없습니다.");
+            NetworkManager.DisconnectClient(sender, "게임이 진행 중인 방이라 입장할 수 없습니다.");
             return;
         }
+
+        _lobbyPlayerIds[sender] = lobbyPlayerId.ToString();
 
         _players.Add(new RoomPlayerState
         {
@@ -240,6 +247,13 @@ public class MatchState : NetworkBehaviour
 
     private void HandleClientDisconnected(ulong clientId)
     {
+        // 서버: 튕긴 플레이어도 로비 멤버에서 빠지도록 정리 (스스로 나간 경우엔 이미 빠져 있어 무시됨)
+        if (_lobbyPlayerIds.TryGetValue(clientId, out string lobbyPlayerId))
+        {
+            _lobbyPlayerIds.Remove(clientId);
+            LobbyManager.Instance.RemoveLobbyPlayer(lobbyPlayerId);
+        }
+
         int index = IndexOf(clientId);
 
         if(index != -1)

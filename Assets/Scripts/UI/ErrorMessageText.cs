@@ -8,6 +8,7 @@ public class ErrorMessageText : MonoBehaviour
     [SerializeField] private float _shakeDuration = 0.4f;
     [SerializeField] private float _shakeStrength = 8f;
     [SerializeField] private int _vibrato = 25;
+    [SerializeField] private float _holdDuration = 0f;   // 흔들린 뒤 추가로 보여줄 시간
 
     private RectTransform _rect;
     private Vector2 _originalPos;
@@ -48,6 +49,8 @@ public class ErrorMessageText : MonoBehaviour
         }
 
         _rect.anchoredPosition = _originalPos;
+        if (_holdDuration > 0f)
+            yield return new WaitForSeconds(_holdDuration);
         _shakeRoutine = null;
         gameObject.SetActive(false);
     }

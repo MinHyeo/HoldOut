@@ -32,8 +32,17 @@ public class LobbyManager : SingletonBase<LobbyManager>
 
     public event Action OnRoomChanged;
 
+    // 의도하지 않은 연결 종료(방장 종료, 입장 거부, 네트워크 끊김) 시 UI를 로비로 돌리기 위한 이벤트
+    public event Action OnUnexpectedDisconnect;
+    // 로비 화면에 한 번 보여줄 안내 문구
+    private string _pendingNotice;
+    // 나가기 버튼 등으로 직접 나가는 중이면 연결 종료를 "의도된 것"으로 본다
+    private bool _isLeaving;
+
     private async void Start()
     {
+        NetworkManager.Singleton.OnClientStopped += HandleNetworkStopped;
+
         await UnityServices.InitializeAsync();
         await AuthenticationService.Instance.SignInAnonymouslyAsync();
     }
@@ -73,6 +82,8 @@ public class LobbyManager : SingletonBase<LobbyManager>
                     }
                 }
             };
+
+            _isLeaving = false;
 
             // 로비 생성
             Lobby lobby = await LobbyService.Instance.CreateLobbyAsync(roomName, _maxPlayer, options);
@@ -165,6 +176,7 @@ public class LobbyManager : SingletonBase<LobbyManager>
 
     private async Task<bool> TryConnectRoom(Lobby joinRoom, string playerName)
     {
+        _isLeaving = false;
         _currentLobby = joinRoom;
         LocalPlayerName = playerName;
         await SubscribeLobbyEvents();
@@ -206,6 +218,7 @@ public class LobbyManager : SingletonBase<LobbyManager>
 
     public async Task LeaveRoom()
     {
+        _isLeaving = true;
         if (_currentLobby == null)
             return;
 
@@ -229,6 +242,68 @@ public class LobbyManager : SingletonBase<LobbyManager>
 
         await UnsubscribeLobbyEvents();
         _currentLobby = null;
+    }
+
+    public string ConsumeNotice()
+    {
+        string notice = _pendingNotice;
+        _pendingNotice = null;
+        return notice;
+    }
+
+    // 클라이언트: 연결이 끊기면 로비 멤버에서 빠지고 로비 화면으로 돌아간다
+    private async void HandleNetworkStopped(bool wasHost)
+    {
+        if (wasHost || _isLeaving)
+            return;
+
+        _pendingNotice = ToNotice(NetworkManager.Singleton.DisconnectReason);
+
+        OnUnexpectedDisconnect?.Invoke();
+        await LeaveRoom();
+    }
+
+    // NGO 내부 사유는 그대로 보여주지 않고, 서버가 직접 넣은 사유(한글)만 그대로 쓴다
+    private static string ToNotice(string reason)
+    {
+        if (string.IsNullOrEmpty(reason) || reason.StartsWith("["))
+            return "연결이 끊어졌습니다.";
+        if (reason.IndexOf("host", StringComparison.OrdinalIgnoreCase) >= 0)
+            return "방장이 게임을 종료했습니다.";
+        return reason;
+    }
+
+    // 호스트: 접속이 끊긴 플레이어를 로비 멤버에서 뺀다 (튕긴 사람이 자리를 계속 차지하지 않도록)
+    public async void RemoveLobbyPlayer(string lobbyPlayerId)
+    {
+        if (_currentLobby == null || string.IsNullOrEmpty(lobbyPlayerId) || NetworkManager.Singleton.IsHost == false)
+            return;
+
+        try
+        {
+            await LobbyService.Instance.RemovePlayerAsync(_currentLobby.Id, lobbyPlayerId);
+        }
+        catch (Exception e)
+        {
+            // 이미 스스로 나간 경우 등은 무시
+            Debug.Log($"[Lobby] 플레이어 정리 생략: {e.Message}");
+        }
+    }
+
+    // 호스트: 게임 중에는 방을 잠가 새로 들어오지 못하게 한다
+    public async void SetRoomLocked(bool isLocked)
+    {
+        if (_currentLobby == null || NetworkManager.Singleton.IsHost == false || _currentLobby.IsLocked == isLocked)
+            return;
+
+        try
+        {
+            _currentLobby = await LobbyService.Instance.UpdateLobbyAsync(_currentLobby.Id, new UpdateLobbyOptions { IsLocked = isLocked });
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning($"[Lobby] 방 잠금 변경 실패: {e.Message}");
+        }
     }
 
     // 방 변경 시 실행될 이벤트 구독

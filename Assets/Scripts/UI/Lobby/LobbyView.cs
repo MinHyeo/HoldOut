@@ -20,6 +20,9 @@ public class LobbyView : UIBase
     [SerializeField] private UIButton _createRoomButton;
     [SerializeField] private UIButton _joinRoomButton;
 
+    [Header("Notice")]
+    [SerializeField] private ErrorMessageText _noticeText;   // 연결 끊김 등 안내
+
     private void OnEnable()
     {
         Invoke("RoomListRefresh", 1f);
@@ -27,6 +30,10 @@ public class LobbyView : UIBase
 
         _createRoomButton.BindOnClickButtonEvent(OnClickCreateRoomButton);
         _joinRoomButton.BindOnClickButtonEvent(OnClickJoinRoomButton);
+
+        string notice = LobbyManager.Instance.ConsumeNotice();
+        if (string.IsNullOrEmpty(notice) == false && _noticeText != null)
+            _noticeText.Show(notice);
     }
 
     private void OnDisable()

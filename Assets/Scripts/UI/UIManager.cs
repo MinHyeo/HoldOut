@@ -43,6 +43,16 @@ public class UIManager : SingletonBase<UIManager>
         }
     }
 
+    // 연결이 끊겼을 때 등, 열려 있는 모든 UI를 닫는다
+    public void CloseAllUI()
+    {
+        foreach (var uiType in new List<UIType>(_opendUIList))
+        {
+            _createdUIList[uiType].gameObject.SetActive(false);
+        }
+        _opendUIList.Clear();
+    }
+
     private Transform GetRootTransform(UIRootType uiRootType)
     {
         Transform root = null;
