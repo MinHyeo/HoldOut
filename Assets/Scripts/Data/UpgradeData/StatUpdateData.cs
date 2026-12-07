@@ -18,6 +18,15 @@ public class StatUpdateData : UpgradeData
     [Tooltip("1회 선택당 증가량(%). 같은 카드를 여러 번 고르면 직업 기본값 기준으로 합산된다 (곱연산 아님).")]
     public float Percent;
 
+    [Header("레벨업 카드 표시")]
+    [Tooltip("카드 설명줄에 쓰는 스탯 이름 (예: 공격력 → \"공격력 115% → 130%\")")]
+    public string StatLabel;
+    public Sprite Icon;
+    [Tooltip("카드 윗부분(헤더) 이미지. 비어 있으면 ThemeColor 단색으로 칠한다")]
+    public Sprite HeaderSprite;
+    [Tooltip("HeaderSprite가 없을 때 카드 윗부분 색")]
+    public Color ThemeColor = Color.gray;
+
     // 서버에서만 호출된다 (Character.RequestUpgradeRpc)
     public override void Apply(Character target)
     {

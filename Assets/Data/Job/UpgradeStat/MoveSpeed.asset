@@ -13,7 +13,11 @@ MonoBehaviour:
   m_Name: MoveSpeed
   m_EditorClassIdentifier: Assembly-CSharp::StatUpdateData
   Id: Data/Job/UpgradeStat/MoveSpeed
-  UpgradeName: Add Move Speed
+  UpgradeName: "\uC774\uB3D9 \uC18D\uB3C4 \uC99D\uAC00"
   Description: +8% Move Speed
   StatType: 3
   Percent: 8
+  StatLabel: "\uC774\uB3D9 \uC18D\uB3C4"
+  Icon: {fileID: 21300000, guid: 5a3198e93c4369c4d828bc04475d08ec, type: 3}
+  HeaderSprite: {fileID: 21300000, guid: 34532f73d23d62d46a11f2b348ecd629, type: 3}
+  ThemeColor: {r: 0.239, g: 0.616, b: 0.278, a: 1}

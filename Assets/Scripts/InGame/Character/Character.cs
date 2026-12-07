@@ -10,6 +10,10 @@ public class Character : NetworkBehaviour
     public NetworkVariable<FixedString64Bytes> JobId;
     public CharacterStats Stats { get; private set; } = new();
 
+    // 스탯별 업그레이드 횟수·누적 보너스. 서버가 쓰고 모든 클라이언트가 읽는다 (레벨업 카드 표시용)
+    private NetworkList<StatUpgradeState> _upgrades;
+    public event System.Action OnUpgradesChanged;
+
     // 이 기기에서 스폰돼 있는 캐릭터 목록 (HUD용). 클라이언트에서는 다른 플레이어 캐릭터가
     // "게임 시작" 신호보다 늦게 도착할 수 있으므로, HUD는 이 목록과 이벤트로 슬롯을 만든다.
     private static readonly System.Collections.Generic.List<Character> _spawnedCharacters = new();
@@ -48,6 +52,7 @@ public class Character : NetworkBehaviour
 
     private void Awake()
     {
+        _upgrades = new NetworkList<StatUpgradeState>();
         _anim = GetComponentInChildren<Animator>();
         _combat = GetComponentInChildren<CharacterCombat>();
         _movement = GetComponentInChildren<CharacterMovement>();
@@ -108,6 +113,7 @@ public class Character : NetworkBehaviour
         JobId.OnValueChanged += HandleJobChanged;
         Stats.OnValueChanged += ApplyStats;
         _health.OnHpChanged += HandleHpChanged;
+        _upgrades.OnListChanged += HandleUpgradesChanged;
 
         _spawnedCharacters.Add(this);
         OnCharacterSpawned?.Invoke(this);
@@ -118,6 +124,7 @@ public class Character : NetworkBehaviour
         JobId.OnValueChanged -= HandleJobChanged;
         Stats.OnValueChanged -= ApplyStats;
         _health.OnHpChanged -= HandleHpChanged;
+        _upgrades.OnListChanged -= HandleUpgradesChanged;
         _reviveTarget = null;
 
         _spawnedCharacters.Remove(this);
@@ -140,12 +147,51 @@ public class Character : NetworkBehaviour
         _combat.InitAbilities(_jobData, this);
         _health.InitializeHp(Stats.MaxHp);
         _movement.SetMoveSpeed(Stats.MoveSpeed);
+        SyncUpgrades();
     }
 
     private void ApplyStats()
     {
         _health.IncreaseMaxHp(Stats.MaxHp);
         _movement.SetMoveSpeed(Stats.MoveSpeed);
+        SyncUpgrades();
+    }
+
+    public StatUpgradeState GetUpgradeState(StatType type)
+    {
+        int index = (int)type;
+        return index >= 0 && index < _upgrades.Count ? _upgrades[index] : default;
+    }
+
+    // 서버: CharacterStats의 업그레이드 상태를 NetworkList로 옮긴다 (바뀐 칸만 기록)
+    private void SyncUpgrades()
+    {
+        if (IsServer == false)
+            return;
+
+        int statCount = System.Enum.GetValues(typeof(StatType)).Length;
+        while (_upgrades.Count > statCount)
+            _upgrades.RemoveAt(_upgrades.Count - 1);
+
+        for (int i = 0; i < statCount; i++)
+        {
+            var type = (StatType)i;
+            var state = new StatUpgradeState
+            {
+                Count = Stats.GetUpgradeCount(type),
+                BonusPercent = Stats.GetBonusPercent(type)
+            };
+
+            if (i >= _upgrades.Count)
+                _upgrades.Add(state);
+            else if (_upgrades[i].Equals(state) == false)
+                _upgrades[i] = state;
+        }
+    }
+
+    private void HandleUpgradesChanged(NetworkListEvent<StatUpgradeState> changeEvent)
+    {
+        OnUpgradesChanged?.Invoke();
     }
 
     private void HandleHpChanged(float hp, float maxHp)

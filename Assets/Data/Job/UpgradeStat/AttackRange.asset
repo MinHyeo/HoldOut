@@ -13,7 +13,11 @@ MonoBehaviour:
   m_Name: AttackRange
   m_EditorClassIdentifier: Assembly-CSharp::StatUpdateData
   Id: Data/Job/UpgradeStat/AttackRange
-  UpgradeName: Add Attack Range
+  UpgradeName: "\uACF5\uACA9 \uBC94\uC704 \uC99D\uAC00"
   Description: +12% Attack Range
   StatType: 2
   Percent: 12
+  StatLabel: "\uACF5\uACA9 \uBC94\uC704"
+  Icon: {fileID: 21300000, guid: 3ef676c0a72a7c14e8b2352cbff8153d, type: 3}
+  HeaderSprite: {fileID: 21300000, guid: 4be72734ee07e924b94579302329aad5, type: 3}
+  ThemeColor: {r: 0.227, g: 0.494, b: 0.847, a: 1}

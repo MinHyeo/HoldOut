@@ -12,6 +12,8 @@ public class CharacterStats
 
     // 스탯 종류별 누적 보너스 (%)
     private readonly Dictionary<StatType, float> _bonusPercent = new();
+    // 스탯 종류별 업그레이드 횟수
+    private readonly Dictionary<StatType, int> _upgradeCount = new();
 
     public float MaxHp => _baseMaxHp * GetMultiplier(StatType.MaxHp);
     public float MoveSpeed => _baseMoveSpeed * GetMultiplier(StatType.MoveSpeed);
@@ -30,6 +32,12 @@ public class CharacterStats
         _baseMoveSpeed = data.MoveSpeed;
         _basePower = data.Power;
         _bonusPercent.Clear();
+        _upgradeCount.Clear();
+    }
+
+    public int GetUpgradeCount(StatType type)
+    {
+        return _upgradeCount.TryGetValue(type, out int count) ? count : 0;
     }
 
     public float GetBonusPercent(StatType type)
@@ -53,6 +61,7 @@ public class CharacterStats
             case StatType.AttackRange:
             case StatType.MoveSpeed:
                 _bonusPercent[type] = GetBonusPercent(type) + percent;
+                _upgradeCount[type] = GetUpgradeCount(type) + 1;
                 break;
             default:
                 Debug.LogWarning($"[CharacterStats] 처리되지 않은 StatType: {type}");

@@ -13,7 +13,11 @@ MonoBehaviour:
   m_Name: AttackPower
   m_EditorClassIdentifier: Assembly-CSharp::StatUpdateData
   Id: Data/Job/UpgradeStat/AttackPower
-  UpgradeName: Add Attack Power
+  UpgradeName: "\uACF5\uACA9\uB825 \uC99D\uAC00"
   Description: +15% Attack Power
   StatType: 0
   Percent: 15
+  StatLabel: "\uACF5\uACA9\uB825"
+  Icon: {fileID: 21300000, guid: 75ffd770296860f41b6b9af88da016ee, type: 3}
+  HeaderSprite: {fileID: 21300000, guid: 4a67ca374448c3246a0698d0134d2124, type: 3}
+  ThemeColor: {r: 0.776, g: 0.247, b: 0.208, a: 1}

@@ -13,7 +13,11 @@ MonoBehaviour:
   m_Name: MaxHp
   m_EditorClassIdentifier: Assembly-CSharp::StatUpdateData
   Id: Data/Job/UpgradeStat/MaxHp
-  UpgradeName: Add Max Hp
+  UpgradeName: "\uCD5C\uB300 \uCCB4\uB825 \uC99D\uAC00"
   Description: +20% Max HP
   StatType: 4
   Percent: 20
+  StatLabel: "\uCD5C\uB300 \uCCB4\uB825"
+  Icon: {fileID: 21300000, guid: beb296912bfb0e94ca912cde443ab598, type: 3}
+  HeaderSprite: {fileID: 21300000, guid: 5ef8b621e939a6044bc0ddfb9e895135, type: 3}
+  ThemeColor: {r: 0.835, g: 0.282, b: 0.459, a: 1}

@@ -10,12 +10,19 @@ public class PartyProgress : NetworkBehaviour
     public NetworkVariable<int> Level = new(1);
     public NetworkVariable<float> TotalExp = new(0);
 
-    private readonly HashSet<ulong> _chosenClients = new();
+    // 이번 레벨업에서 카드를 고른 플레이어. 서버가 쓰고 모든 클라이언트가 읽는다 (레벨업 화면의 대기 표시)
+    private NetworkList<ulong> _chosenClients;
+    public NetworkList<ulong> ChosenClients => _chosenClients;
 
     // 한 번에 여러 레벨이 오르면 카드 선택을 레벨 수만큼 차례로 진행한다
     private int _pendingLevelUps;
     // 일시정지를 푼 틱. 같은 틱에 다시 걸면 클라이언트가 해제를 못 받아 레벨업 창이 새로 열리지 않는다
     private int _resumedTick = -1;
+
+    private void Awake()
+    {
+        _chosenClients = new NetworkList<ulong>();
+    }
 
     public override void OnNetworkSpawn()
     {
@@ -116,7 +123,8 @@ public class PartyProgress : NetworkBehaviour
         if (IsServer == false)
             return;
 
-        _chosenClients.Add(clientId);
+        if (_chosenClients.Contains(clientId) == false)
+            _chosenClients.Add(clientId);
         TryResumeRound(null);
     }
 
