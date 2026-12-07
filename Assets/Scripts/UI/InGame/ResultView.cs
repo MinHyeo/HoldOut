@@ -10,7 +10,6 @@ public class ResultView : UIBase
     [SerializeField] private TextMeshProUGUI _totalExpText;
     [SerializeField] private List<PlayerResultSlot> _resultSlotList;
 
-    [SerializeField] private UIButton _restartButton;
     [SerializeField] private UIButton _backToLobbyButton;
 
     private void OnEnable()
@@ -39,19 +38,12 @@ public class ResultView : UIBase
             }
         }
 
-        _restartButton.BindOnClickButtonEvent(OnClickRestartButton);
         _backToLobbyButton.BindOnClickButtonEvent(OnClickBackToLobbyButton);
     }
 
     private void OnDisable()
     {
-        _restartButton.UnBindOnClickButtonEvent(OnClickRestartButton);
         _backToLobbyButton.UnBindOnClickButtonEvent(OnClickBackToLobbyButton);
-    }
-
-    private void OnClickRestartButton()
-    {
-        GameManager.Instance.MatchState.RequestStartGame();
     }
 
     private void OnClickBackToLobbyButton()
