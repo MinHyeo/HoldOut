@@ -45,6 +45,7 @@ public class Monster : NetworkBehaviour
         _maxHp *= hpMultiplier;
         _damage *= damageMultiplier;
         _moveSpeed *= speedMultiplier;
+        _exp *= hpMultiplier;   // 체력이 늘어난 만큼 처치 보상도 같은 배율로
     }
 
     public override void OnNetworkSpawn()
