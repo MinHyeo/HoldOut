@@ -14,12 +14,13 @@ public class WarriorAbility : Ability
     protected override bool TryActivate()
     {
         Vector2 origin = Owner.transform.position;
-        Monster target = TargetFinder.FindNearest(origin, _data.range);
+        float range = _data.range * RangeMultiplier;
+        Monster target = TargetFinder.FindNearest(origin, range);
         if (target == null)
             return false;
 
         Vector2 dir = ((Vector2)target.transform.position - origin).normalized;
-        TargetFinder.FindInRange(origin, _data.range, _targets);
+        TargetFinder.FindInRange(origin, range, _targets);
         foreach (Monster monster in _targets)
         {
             if (monster == null)
@@ -27,10 +28,10 @@ public class WarriorAbility : Ability
 
             Vector2 to = (Vector2)monster.transform.position - origin;
             if (Vector2.Angle(dir, to) <= _data.halfAngle)
-                monster.TakeDamage(_data.damage, Owner);
+                monster.TakeDamage(_data.damage * PowerMultiplier, Owner);
         }
 
-        Owner.PlayWarriorClientRpc(dir, _data.Id);
+        Owner.PlayWarriorClientRpc(dir, _data.Id, RangeMultiplier);
         return true;
     }
 

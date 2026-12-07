@@ -1,19 +1,46 @@
 ﻿using System;
+using System.Collections.Generic;
 using UnityEngine;
 
+// 서버 기준 캐릭터 능력치. 업그레이드 카드는 직업 기본값에 대한 퍼센트 보너스를 합산(additive)한다.
+// 최종값 = 기본값 * (1 + 누적 퍼센트 / 100)  → 같은 카드 N번 = 기본값 * (1 + percent * N)
 public class CharacterStats
 {
-    public float MaxHp { get; private set; }
-    public float MoveSpeed { get; private set; }
-    public float Power { get; private set; }
+    private float _baseMaxHp;
+    private float _baseMoveSpeed;
+    private float _basePower;
+
+    // 스탯 종류별 누적 보너스 (%)
+    private readonly Dictionary<StatType, float> _bonusPercent = new();
+
+    public float MaxHp => _baseMaxHp * GetMultiplier(StatType.MaxHp);
+    public float MoveSpeed => _baseMoveSpeed * GetMultiplier(StatType.MoveSpeed);
+    public float Power => _basePower * GetMultiplier(StatType.AttackPower);
+
+    // 능력(Ability)이 데이터 값에 곱해서 쓰는 배율
+    public float AttackPowerMultiplier => GetMultiplier(StatType.AttackPower);
+    public float AttackSpeedMultiplier => GetMultiplier(StatType.AttackSpeed);
+    public float AttackRangeMultiplier => GetMultiplier(StatType.AttackRange);
 
     public event Action OnValueChanged;
 
     public void InitStat(JobData data)
     {
-        MaxHp = data.Hp;
-        MoveSpeed = data.MoveSpeed;
-        Power = data.Power;
+        _baseMaxHp = data.Hp;
+        _baseMoveSpeed = data.MoveSpeed;
+        _basePower = data.Power;
+        _bonusPercent.Clear();
+    }
+
+    public float GetBonusPercent(StatType type)
+    {
+        return _bonusPercent.TryGetValue(type, out float percent) ? percent : 0f;
+    }
+
+    public float GetMultiplier(StatType type)
+    {
+        // 음수 퍼센트 데이터가 들어와도 0 이하로 떨어지지 않게
+        return Mathf.Max(0f, 1f + GetBonusPercent(type) / 100f);
     }
 
     public void ApplyPercentBonus(StatType type, float percent)
@@ -21,36 +48,17 @@ public class CharacterStats
         switch (type)
         {
             case StatType.MaxHp:
-                AddMaxHp(percent);
-                break;
             case StatType.AttackPower:
-                AddPower(percent);
-                break;
-            case StatType.AttackRange:
-                break;
             case StatType.AttackSpeed:
-                break;
+            case StatType.AttackRange:
             case StatType.MoveSpeed:
-                AddMoveSpeed(percent);
+                _bonusPercent[type] = GetBonusPercent(type) + percent;
                 break;
+            default:
+                Debug.LogWarning($"[CharacterStats] 처리되지 않은 StatType: {type}");
+                return;
         }
-    }
 
-    private void AddMaxHp(float amount)
-    {
-        MaxHp = MaxHp + amount;
-        OnValueChanged?.Invoke();
-    }
-
-    private void AddMoveSpeed(float pecent)
-    {
-        MoveSpeed = MoveSpeed + MoveSpeed * (pecent / 100);
-        OnValueChanged?.Invoke();
-    }
-
-    private void AddPower(float pecent)
-    {
-        Power = Power + Power * (pecent / 100);
         OnValueChanged?.Invoke();
     }
 }

@@ -18,9 +18,15 @@
 
         if (TryActivate())
         {
-            _timer = _data.Cooldown;
+            // 공격속도 +N% → 쿨다운 ÷ (1 + N/100)
+            float speed = Stats != null ? Stats.AttackSpeedMultiplier : 1f;
+            _timer = speed > 0f ? _data.Cooldown / speed : _data.Cooldown;
         }
     }
+
+    protected CharacterStats Stats => Owner.Character != null ? Owner.Character.Stats : null;
+    protected float PowerMultiplier => Stats != null ? Stats.AttackPowerMultiplier : 1f;
+    protected float RangeMultiplier => Stats != null ? Stats.AttackRangeMultiplier : 1f;
 
     protected abstract bool TryActivate();
 

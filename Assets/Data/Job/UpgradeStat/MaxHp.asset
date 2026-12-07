@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StatUpdateData
   Id: Data/Job/UpgradeStat/MaxHp
   UpgradeName: Add Max Hp
-  Description: 50 Add Attack Speed
+  Description: +20% Max HP
   StatType: 4
-  Percent: 50
+  Percent: 20

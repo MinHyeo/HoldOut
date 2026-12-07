@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StatUpdateData
   Id: Data/Job/UpgradeStat/AttackRange
   UpgradeName: Add Attack Range
-  Description: 10% Add Attack Range
+  Description: +12% Attack Range
   StatType: 2
-  Percent: 10
+  Percent: 12

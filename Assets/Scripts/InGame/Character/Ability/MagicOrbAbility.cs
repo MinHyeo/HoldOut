@@ -25,7 +25,8 @@ public class MagicOrbAbility : Ability
     protected override bool TryActivate()
     {
         Vector2 origin = Owner.transform.position;
-        float range = _data.Speed * _data.Lifetime;
+        float lifeTime = _data.Lifetime * RangeMultiplier;   // 사거리 = 속도 × 수명
+        float range = _data.Speed * lifeTime;
 
         Monster target = TargetFinder.FindNearest(origin, range);
         if (target == null)
@@ -38,11 +39,11 @@ public class MagicOrbAbility : Ability
             Id = _nextOrbId++,
             Position = origin,
             Direction = dir,
-            RemainTime = _data.Lifetime
+            RemainTime = lifeTime
         };
         _orbs.Add(orb);
 
-        Owner.PlayProjectileClientRpc(orb.Id, origin, dir, _data.Speed, _data.Lifetime, _data.OrbEffectPath);
+        Owner.PlayProjectileClientRpc(orb.Id, origin, dir, _data.Speed, lifeTime, _data.OrbEffectPath);
         return true;
     }
 
@@ -81,11 +82,12 @@ public class MagicOrbAbility : Ability
         _orbs.RemoveAt(index);
 
         // 폭발 범위 안의 모든 적에게 피해
-        TargetFinder.FindInRange(center, _data.ExplosionRadius, _targets);
-        float damage = _data.damage;
+        float radius = _data.ExplosionRadius * RangeMultiplier;
+        TargetFinder.FindInRange(center, radius, _targets);
+        float damage = _data.damage * PowerMultiplier;
         foreach (Monster monster in _targets)
             monster.TakeDamage(damage, Owner);
 
-        Owner.ExplodeClientRpc(orb.Id, center, _data.ExplosionRadius, _data.ExplosionEffectPath);
+        Owner.ExplodeClientRpc(orb.Id, center, radius, _data.ExplosionEffectPath);
     }
 }

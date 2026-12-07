@@ -60,7 +60,7 @@ public class CharacterCombat : NetworkBehaviour
     }
 
     [Rpc(SendTo.ClientsAndHost)]
-    public void PlayWarriorClientRpc(Vector2 dir, string abilityId)
+    public void PlayWarriorClientRpc(Vector2 dir, string abilityId, float rangeScale)
     {
         Debug.Log($"공격! {dir.x}, {dir.y}");
         var data = GameDataManager.Instance.GetData<AbilityData>(abilityId);
@@ -69,7 +69,8 @@ public class CharacterCombat : NetworkBehaviour
         Vector3 spawnPosition = new Vector3(dir.x, dir.y, 0);
         GameObject effect = GameObjectManager.Instance.CreateObject(warriorData.effectPath, Vector3.zero);
         effect.transform.SetParent(transform);
-        effect.transform.localPosition = spawnPosition;
+        effect.transform.localPosition = spawnPosition * rangeScale;
+        effect.transform.localScale = Vector3.one * rangeScale;   // 풀에서 재사용되므로 매번 절대값으로 설정
 
         if(effect.TryGetComponent(out WarriorEffect warrior))
         {

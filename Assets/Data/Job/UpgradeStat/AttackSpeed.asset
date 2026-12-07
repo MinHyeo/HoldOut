@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StatUpdateData
   Id: Data/Job/UpgradeStat/AttackSpeed
   UpgradeName: Add Attack Speed
-  Description: 10% Add Attack Speed
+  Description: +10% Attack Speed
   StatType: 1
   Percent: 10

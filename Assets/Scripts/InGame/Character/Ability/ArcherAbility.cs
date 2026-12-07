@@ -29,7 +29,9 @@ public class ArcherAbility : Ability
     protected override bool TryActivate()
     {
         Vector2 origin = Owner.transform.position;
-        float range = _data.range;
+        float rangeMultiplier = RangeMultiplier;
+        float range = _data.range * rangeMultiplier;
+        float lifeTime = _data.LifeTime * rangeMultiplier;   // 늘어난 사거리까지 화살이 날아가도록
 
         Monster target = TargetFinder.FindNearest(origin, range);
         if (target == null) 
@@ -42,13 +44,13 @@ public class ArcherAbility : Ability
             Id = _nextArrowId++,
             Position = origin,
             Direction = dir,
-            RemainTime = _data.LifeTime,
+            RemainTime = lifeTime,
             RemainPierce = _data.PierceCount + _bonusPierce
         };
         _arrows.Add(arrow);
 
         // 모두에게 "이 화살을 이 위치에서 이 방향으로 쐈다"만 알림
-        Owner.PlayProjectileClientRpc(arrow.Id, origin, dir, _data.Speed, _data.LifeTime, _data.EffectPath);
+        Owner.PlayProjectileClientRpc(arrow.Id, origin, dir, _data.Speed, lifeTime, _data.EffectPath);
         return true;
     }
 
@@ -68,7 +70,7 @@ public class ArcherAbility : Ability
             {
                 if (!arrow.HitMonsters.Add(monster)) continue;   // 이미 맞춘 적
 
-                monster.TakeDamage(_data.damage, Owner);
+                monster.TakeDamage(_data.damage * PowerMultiplier, Owner);
 
                 if (arrow.RemainPierce <= 0)
                 {

@@ -53,7 +53,12 @@ public class CharacterHealth : NetworkBehaviour
 
         float delta = newMaxHp - _maxHp.Value;
         _maxHp.Value = newMaxHp;
-        _hp.Value = Mathf.Min(newMaxHp, _hp.Value + delta);
+
+        // 늘어난 만큼 현재 체력에도 더한다. 쓰러진 상태에서는 Heal과 같은 규칙으로 체력을 올리지 않는다
+        if (IsDowned)
+            return;
+
+        _hp.Value = Mathf.Clamp(_hp.Value + Mathf.Max(0f, delta), 0f, newMaxHp);
     }
 
     public float Heal(float amount)

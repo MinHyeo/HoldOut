@@ -13,7 +13,9 @@ public class HealPulseAbility : Ability
     protected override bool TryActivate()
     {
         Vector2 center = Owner.transform.position;
-        float radiusSqr = _data.range * _data.range;
+        float radius = _data.range * RangeMultiplier;
+        float radiusSqr = radius * radius;
+        // Stats.Power에 공격력 보너스가 이미 반영돼 있다
         float amount = Owner.Character.Stats.Power * (_data.damage / 100f);
 
         foreach(NetworkClient client in Owner.NetworkManager.ConnectedClientsList)
