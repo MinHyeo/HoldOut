@@ -5,6 +5,7 @@ using UnityEngine;
 public class JobData : GameDataBase
 {
     public string JobName;
+    public string JobDescription;
     public Sprite JobIcon;
     public Sprite JobFaceIcon;
     public Sprite JobFullBody;

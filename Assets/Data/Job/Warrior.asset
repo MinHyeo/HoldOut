@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::JobData
   Id: Job_Warrior
   JobName: Warrior
+  JobDescription: "\uAC80\uC744 \uC774\uC6A9\uD574 \uADFC\uAC70\uB9AC \uC804\uD22C\uB97C
+    \uD574\uC694"
   JobIcon: {fileID: -3085154882750227818, guid: 404463994fce3d64eb9521e017d84bdc, type: 3}
   JobFaceIcon: {fileID: -7744055703259153561, guid: eac011f286963054bb1cfb965bd05582, type: 3}
   JobFullBody: {fileID: 7384290322352760091, guid: 43232821de742af4ca96b4156e7f5870, type: 3}

@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::JobData
   Id: Job_Random
   JobName: Random
+  JobDescription: "\uC5B4\uB5A4 \uC9C1\uC5C5\uC774 \uB420\uC9C0 \uBBF8\uB9AC \uC54C
+    \uC218 \uC5C6\uC5B4\uC694"
   JobIcon: {fileID: -783609550994708111, guid: 624534aa3ac33f1489538ad361f6eaff, type: 3}
   JobFaceIcon: {fileID: -6686562625678565724, guid: 68889f665fb753847a3f736e4a41e510, type: 3}
   JobFullBody: {fileID: -6686562625678565724, guid: 68889f665fb753847a3f736e4a41e510, type: 3}

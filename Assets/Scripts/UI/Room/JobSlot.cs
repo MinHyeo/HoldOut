@@ -11,6 +11,7 @@ public class JobSlot : MonoBehaviour
     [SerializeField] private GameObject _selectJob;
     [SerializeField] private Image _icon;
     [SerializeField] private TextMeshProUGUI _nameText;
+    [SerializeField] private TextMeshProUGUI _descriptionText;
     [SerializeField] private StatGaugeUI _hpGauges;
     [SerializeField] private StatGaugeUI _atkGauges;
     [SerializeField] private StatGaugeUI _speedGauges;
@@ -38,6 +39,7 @@ public class JobSlot : MonoBehaviour
         _jobId = jobData.Id;
         _icon.sprite = jobData.JobIcon;
         _nameText.text = jobData.name;
+        _descriptionText.text = jobData.JobDescription;
 
         // 능력치가 높을수록 칸이 많이 차도록 최대치 대비 비율로 표시 (랜덤 직업은 0이라 빈 칸)
         _hpGauges.SetRatio(jobData.Hp / _maxHp);

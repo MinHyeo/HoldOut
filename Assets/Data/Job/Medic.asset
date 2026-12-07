@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::JobData
   Id: Job_Medic
   JobName: Medic
+  JobDescription: "\uCE58\uC720\uB85C \uB3D9\uB8CC\uB97C \uC9C0\uD0A4\uACE0 \uB418\uC0B4\uB824\uC694"
   JobIcon: {fileID: -2107635840499197786, guid: bf1a82955c6a9cd4ab0a77b602913781, type: 3}
   JobFaceIcon: {fileID: -2350977131323447837, guid: 23de4704deec7b64dbd76abf1b851a0b, type: 3}
   JobFullBody: {fileID: 8397619937456450991, guid: 210ae6942a034d641994d21636bd326a, type: 3}
