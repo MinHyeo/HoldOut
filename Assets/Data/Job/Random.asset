@@ -15,6 +15,11 @@ MonoBehaviour:
   Id: Job_Random
   JobName: Random
   JobIcon: {fileID: -783609550994708111, guid: 624534aa3ac33f1489538ad361f6eaff, type: 3}
-  hp: 0
-  power: 0
-  defence: 0
+  JobFaceIcon: {fileID: -6686562625678565724, guid: 68889f665fb753847a3f736e4a41e510, type: 3}
+  JobFullBody: {fileID: -6686562625678565724, guid: 68889f665fb753847a3f736e4a41e510, type: 3}
+  AnimatorController: {fileID: 0}
+  Hp: 0
+  MoveSpeed: 0
+  Power: 0
+  Defence: 0
+  AbilityDatas: []

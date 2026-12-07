@@ -28,7 +28,7 @@ public class PlayerSlot : UIBase
         JobData data = GameDataManager.Instance.GetData<JobData>(jobId);
         if (data == null)
             return;
-        _jobIcon.sprite = data.JobIcon;
+        _jobIcon.sprite = data.JobFullBody;
         _jobNameText.text = data.JobName;
     }
 

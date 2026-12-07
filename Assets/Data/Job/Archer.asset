@@ -16,9 +16,11 @@ MonoBehaviour:
   JobName: Archer
   JobIcon: {fileID: 3200336923811465010, guid: b437b5c0c31676e4b90fa7cde27c63f6, type: 3}
   JobFaceIcon: {fileID: 3976344323481042749, guid: 3715a7769135ca74bba25d47d8b74be8, type: 3}
+  JobFullBody: {fileID: 7257567913506708742, guid: 3d0de12737d593245a5dca2d6c44ca43, type: 3}
   AnimatorController: {fileID: 22100000, guid: 787ebc11b33f4b44a80a210a72ab7808, type: 2}
   Hp: 5
   MoveSpeed: 5
   Power: 10
+  Defence: 0
   AbilityDatas:
   - {fileID: 11400000, guid: 5eb214193ffc2c44cb919e7ce45fe07e, type: 2}
