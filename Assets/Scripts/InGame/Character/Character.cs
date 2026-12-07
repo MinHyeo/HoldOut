@@ -35,6 +35,9 @@ public class Character : NetworkBehaviour
     private int _downTriggerHash = Animator.StringToHash("Down");
     private int _isDownedHash = Animator.StringToHash("IsDowned");
 
+    // 겹쳤을 때 내 캐릭터가 다른 플레이어·몬스터보다 위에 그려지도록 올리는 정렬 순서
+    private const int LocalPlayerSortingOrder = 1;
+
     // 부활 (서버 전용 상태)
     private const float DefaultReviveRange = 1.1f;
     private const float ReviveRangeTolerance = 0.5f;   // 클라이언트 위치 지연 허용치
@@ -115,6 +118,12 @@ public class Character : NetworkBehaviour
         Stats.OnValueChanged += ApplyStats;
         _health.OnHpChanged += HandleHpChanged;
         _upgrades.OnListChanged += HandleUpgradesChanged;
+
+        if (IsOwner)
+        {
+            foreach (var spriteRenderer in GetComponentsInChildren<SpriteRenderer>(true))
+                spriteRenderer.sortingOrder = LocalPlayerSortingOrder;
+        }
 
         _spawnedCharacters.Add(this);
         OnCharacterSpawned?.Invoke(this);
