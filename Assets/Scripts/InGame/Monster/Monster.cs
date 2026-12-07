@@ -37,6 +37,16 @@ public class Monster : NetworkBehaviour
         rigid.gravityScale = 0f;
     }
 
+    /// <summary>
+    /// 서버 전용. Spawn() 전에 호출해야 OnNetworkSpawn에서 강화된 체력으로 시작한다.
+    /// </summary>
+    public void ApplyScaling(float hpMultiplier, float damageMultiplier, float speedMultiplier)
+    {
+        _maxHp *= hpMultiplier;
+        _damage *= damageMultiplier;
+        _moveSpeed *= speedMultiplier;
+    }
+
     public override void OnNetworkSpawn()
     {
         if (IsServer)

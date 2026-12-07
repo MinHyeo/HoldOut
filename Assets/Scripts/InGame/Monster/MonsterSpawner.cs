@@ -21,6 +21,12 @@ public class MonsterSpawner : MonoBehaviour
     [SerializeField] private int _maxAlive = 150;               // 동시 최대 수
     [SerializeField] private float[] _playerCountMultiplier = { 1f, 1f, 1.4f, 1.8f };  // 인덱스 = 인원 - 1
 
+    [Header("시간 경과 강화 (분당 증가율, 선형)")]
+    [SerializeField] private float _hpGrowthPerMinute = 0.15f;      // 10분이면 체력 2.5배
+    [SerializeField] private float _damageGrowthPerMinute = 0.10f;  // 10분이면 공격력 2배
+    [SerializeField] private float _speedGrowthPerMinute = 0.03f;   // 10분이면 이동속도 1.3배
+    [SerializeField] private float _maxSpeedMultiplier = 1.5f;      // 플레이어가 도망칠 수 있도록 상한
+
     private readonly List<Monster> _alive = new();
     private readonly List<Transform> _players = new();
     private bool _running;
@@ -108,16 +114,23 @@ public class MonsterSpawner : MonoBehaviour
                 return;   // 상한 도달: 이번엔 그만
 
             if (TryGetSpawnPosition(out Vector2 position))
-                SpawnMonster(position);
+                SpawnMonster(position, minutes);
         }
     }
 
-    private void SpawnMonster(Vector2 position)
+    private void SpawnMonster(Vector2 position, float minutes)
     {
         NetworkObject instance = Instantiate(_monsterPrefab, position, Quaternion.identity);
+        Monster monster = instance.GetComponent<Monster>();
+
+        // 스폰 시점의 경과 시간(일시정지 제외)으로 강화. 이미 나와 있는 몬스터는 그대로.
+        monster.ApplyScaling(
+            1f + _hpGrowthPerMinute * minutes,
+            1f + _damageGrowthPerMinute * minutes,
+            Mathf.Min(_maxSpeedMultiplier, 1f + _speedGrowthPerMinute * minutes));
+
         instance.Spawn(destroyWithScene: true);   // 이 순간 모든 클라이언트에 생성됨
 
-        Monster monster = instance.GetComponent<Monster>();
         monster.OnDespawned += HandleMonsterDespawned;
         _alive.Add(monster);
     }
