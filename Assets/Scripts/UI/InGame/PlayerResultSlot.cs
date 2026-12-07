@@ -16,6 +16,7 @@ public class PlayerResultSlot : MonoBehaviour
         var jobData = GameDataManager.Instance.GetData<JobData>(data.JobId.ToString());
         _jobIcon.sprite = jobData.JobIcon;
         _nameText.text = data.PlayerName.ToString();
+        _jobText.text = jobData.JobName;
         _killText.text = data.KillCount.ToString();
         _damageText.text = Mathf.RoundToInt(data.DamageDealt).ToString();
         _expText.text = Mathf.RoundToInt(data.ExpGained).ToString();
