@@ -103,14 +103,15 @@ public class CharacterHealth : NetworkBehaviour
         _reviveProgress.Value = Mathf.Max(0f, _reviveProgress.Value - ReviveDecayPerSecond * Time.deltaTime);
     }
 
-    public void TickRevive(float deltaTime)
+    // 이번 호출로 부활이 완료되면 true (부활 횟수는 완료시킨 사람 한 명에게만 집계)
+    public bool TickRevive(float deltaTime)
     {
         if (!IsServer || !IsDowned)
-            return;
+            return false;
 
         // 한 프레임에 한 번만 진행 (여러 명이 동시에 살려도 속도는 같다)
         if (_lastReviveTickFrame == Time.frameCount)
-            return;
+            return false;
         _lastReviveTickFrame = Time.frameCount;
 
         _reviveProgress.Value = Mathf.Min(ReviveDuration, _reviveProgress.Value + deltaTime);
@@ -118,6 +119,8 @@ public class CharacterHealth : NetworkBehaviour
         {
             Revive(MaxHp * 0.5f);   // 50% 체력으로 부활
             _reviveProgress.Value = 0f;
+            return true;
         }
+        return false;
     }
 }

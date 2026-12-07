@@ -75,7 +75,8 @@ public class Character : NetworkBehaviour
         if (GameManager.Instance.MatchState.IsRoundPaused.Value)
             return;
 
-        _reviveTarget.TickRevive(Time.deltaTime);
+        if (_reviveTarget.TickRevive(Time.deltaTime))
+            _combat.ReviveCount.Value++;
         if (_reviveTarget.IsDowned == false)
         {
             _reviveTarget = null;

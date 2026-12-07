@@ -14,4 +14,10 @@ public class StatGaugeUI : MonoBehaviour
             _pips[i].sprite = i < value ? _filledSprite : _emptySprite;
         }
     }
+
+    // ratio(0~1)만큼 칸을 채운다. 0보다 크면 최소 1칸
+    public void SetRatio(float ratio)
+    {
+        SetValue(Mathf.Ceil(Mathf.Clamp01(ratio) * _pips.Length));
+    }
 }

@@ -83,7 +83,8 @@ public class PartyProgress : NetworkBehaviour
 
     public void AddProgressExp(float exp)
     {
-        if (IsServer == false)
+        // 결과창 이후(전멸 직후 처치 등)에 들어온 경험치는 무시한다
+        if (IsServer == false || GameManager.Instance.MatchState.Phase.Value != GamePhase.InGame)
             return;
 
         PartyExp.Value += exp;

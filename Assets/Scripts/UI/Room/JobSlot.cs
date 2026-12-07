@@ -16,6 +16,11 @@ public class JobSlot : MonoBehaviour
     [SerializeField] private StatGaugeUI _speedGauges;
     [SerializeField] private UIButton _button;
 
+    [Header("게이지 최대치 (이 값이면 칸이 가득 참)")]
+    [SerializeField] private float _maxHp = 10f;
+    [SerializeField] private float _maxPower = 10f;
+    [SerializeField] private float _maxMoveSpeed = 7f;
+
     public event Action<JobSlot> OnClickJobButton;
 
     private void OnEnable()
@@ -34,9 +39,10 @@ public class JobSlot : MonoBehaviour
         _icon.sprite = jobData.JobIcon;
         _nameText.text = jobData.name;
 
-        _hpGauges.SetValue(10f / jobData.Hp);
-        _atkGauges.SetValue(10f / jobData.Power);
-        _speedGauges.SetValue(10f / jobData.MoveSpeed);
+        // 능력치가 높을수록 칸이 많이 차도록 최대치 대비 비율로 표시 (랜덤 직업은 0이라 빈 칸)
+        _hpGauges.SetRatio(jobData.Hp / _maxHp);
+        _atkGauges.SetRatio(jobData.Power / _maxPower);
+        _speedGauges.SetRatio(jobData.MoveSpeed / _maxMoveSpeed);
 
         SetSelected(false);
     }

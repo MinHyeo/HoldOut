@@ -11,6 +11,7 @@ public struct PlayerResultData : INetworkSerializable, IEquatable<PlayerResultDa
     public int KillCount;
     public float DamageDealt;
     public float ExpGained;
+    public int ReviveCount;
 
     public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
     {
@@ -20,6 +21,7 @@ public struct PlayerResultData : INetworkSerializable, IEquatable<PlayerResultDa
         serializer.SerializeValue(ref KillCount);
         serializer.SerializeValue(ref DamageDealt);
         serializer.SerializeValue(ref ExpGained);
+        serializer.SerializeValue(ref ReviveCount);
     }
 
     public bool Equals(PlayerResultData other) => ClientId == other.ClientId;
@@ -65,7 +67,8 @@ public class MatchResult : NetworkBehaviour
                 JobId = character.JobId.Value,
                 KillCount = combat.KillCount.Value,
                 DamageDealt = combat.DamageDealt.Value,
-                ExpGained = combat.ExpGained
+                ExpGained = combat.ExpGained,
+                ReviveCount = combat.ReviveCount.Value
             };
 
             records.Add(record);

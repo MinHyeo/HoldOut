@@ -9,6 +9,7 @@ public class CharacterCombat : NetworkBehaviour
 
     public readonly NetworkVariable<int> KillCount = new(0);
     public readonly NetworkVariable<float> DamageDealt = new(0);
+    public readonly NetworkVariable<int> ReviveCount = new(0);   // 이 캐릭터가 부활을 완료시킨 횟수
 
     // 이 캐릭터가 처치해서 파티에 기여한 경험치 (서버 전용, 결과창 개인별 EXP)
     public float ExpGained { get; private set; }
