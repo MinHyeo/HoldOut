@@ -65,7 +65,7 @@ public class CharacterSpawner : MonoBehaviour
                 usedJobs.Add(jobId);
             }
 
-            character.JobId.Value = jobId;
+            character.SetInitialJob(jobId);
 
             instance.SpawnAsPlayerObject(player.ClientId, destroyWithScene: true);
             _spawned.Add(instance);
