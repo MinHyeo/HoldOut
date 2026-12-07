@@ -63,7 +63,6 @@ public class CharacterCombat : NetworkBehaviour
     [Rpc(SendTo.ClientsAndHost)]
     public void PlayWarriorClientRpc(Vector2 dir, string abilityId, float rangeScale)
     {
-        Debug.Log($"공격! {dir.x}, {dir.y}");
         var data = GameDataManager.Instance.GetData<AbilityData>(abilityId);
         var warriorData = (WarriorData)data;
 

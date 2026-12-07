@@ -65,6 +65,5 @@ public class Reviver : MonoBehaviour
     private void OnRevive(InputValue value)
     {
         _isRevivePressed = value.isPressed;
-        Debug.Log(_isRevivePressed);
     }
 }

@@ -14,5 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HealPulseData
   Id: Data/Job/Ability/Medic/02
   Cooldown: 2
-  damage: 10
+  damage: 8
   range: 5

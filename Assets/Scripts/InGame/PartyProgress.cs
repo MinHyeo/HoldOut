@@ -6,7 +6,7 @@ public class PartyProgress : NetworkBehaviour
 {
     [Header("레벨업 필요 경험치")]
     [SerializeField] private float _baseRequiredExp = 100f;      // 1레벨 -> 2레벨
-    [SerializeField] private float _requiredExpGrowthPerLevel = 0.25f;  // 레벨마다 기본값의 25%씩 증가 (선형)
+    [SerializeField] private float _requiredExpGrowthPerLevel = 0.6f;   // 레벨마다 기본값의 60%씩 증가 (선형)
 
     // Level에서 계산하므로 클라이언트도 별도 동기화 없이 같은 값을 얻는다
     public float MaxExp => GetRequiredExp(Level.Value);
@@ -89,7 +89,6 @@ public class PartyProgress : NetworkBehaviour
 
         PartyExp.Value += exp;
         TotalExp.Value += exp;
-        Debug.Log($"경험치 획득 : {exp}");
         while (PartyExp.Value >= MaxExp)
         {
             PartyExp.Value -= MaxExp;   // 현재 레벨의 요구치를 먼저 빼고 레벨을 올린다

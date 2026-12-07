@@ -19,7 +19,7 @@ MonoBehaviour:
   JobFaceIcon: {fileID: -2350977131323447837, guid: 23de4704deec7b64dbd76abf1b851a0b, type: 3}
   JobFullBody: {fileID: 8397619937456450991, guid: 210ae6942a034d641994d21636bd326a, type: 3}
   AnimatorController: {fileID: 22100000, guid: 12ffcf793eff2054bb8d27d3d7cfd12d, type: 2}
-  Hp: 7
+  Hp: 21
   MoveSpeed: 7
   Power: 3
   Defence: 0

@@ -85,7 +85,6 @@ public class CharacterHealth : NetworkBehaviour
             return;
 
         _hp.Value = Mathf.Max(0f, _hp.Value - amount);
-        Debug.Log($"공격 받음 : {_hp.Value}");
     }
 
     private void Update()

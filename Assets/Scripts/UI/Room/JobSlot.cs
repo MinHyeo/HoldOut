@@ -18,7 +18,7 @@ public class JobSlot : MonoBehaviour
     [SerializeField] private UIButton _button;
 
     [Header("게이지 최대치 (이 값이면 칸이 가득 참)")]
-    [SerializeField] private float _maxHp = 10f;
+    [SerializeField] private float _maxHp = 30f;
     [SerializeField] private float _maxPower = 10f;
     [SerializeField] private float _maxMoveSpeed = 7f;
 

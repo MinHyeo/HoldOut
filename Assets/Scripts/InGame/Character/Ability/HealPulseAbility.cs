@@ -5,6 +5,9 @@ public class HealPulseAbility : Ability
 {
     private readonly HealPulseData _data;
 
+    // 메딕 자신은 절반만 회복한다 (혼자서도 죽지 않는 자가 회복 방지, 동료 지원 역할 유지)
+    private const float SelfHealRatio = 0.5f;
+
     public HealPulseAbility(CharacterCombat owner, HealPulseData data) : base(owner, data)
     {
         _data = data;
@@ -15,8 +18,8 @@ public class HealPulseAbility : Ability
         Vector2 center = Owner.transform.position;
         float radius = _data.range * RangeMultiplier;
         float radiusSqr = radius * radius;
-        // Stats.Power에 공격력 보너스가 이미 반영돼 있다
-        float amount = Owner.Character.Stats.Power * (_data.damage / 100f);
+        // damage = 대상 최대 체력의 몇 %를 회복할지. 공격력 업그레이드 배율만큼 더 회복한다
+        float healPercent = _data.damage / 100f * PowerMultiplier;
 
         foreach(NetworkClient client in Owner.NetworkManager.ConnectedClientsList)
         {
@@ -30,7 +33,8 @@ public class HealPulseAbility : Ability
 
             if(playerObject.TryGetComponent<CharacterHealth>(out CharacterHealth health))
             {
-                health.Heal(amount);
+                float ratio = playerObject == Owner.NetworkObject ? SelfHealRatio : 1f;
+                health.Heal(health.MaxHp * healPercent * ratio);
             }
         }
 

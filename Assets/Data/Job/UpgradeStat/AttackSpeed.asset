@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StatUpdateData
   Id: Data/Job/UpgradeStat/AttackSpeed
   UpgradeName: "\uACF5\uACA9 \uC18D\uB3C4 \uC99D\uAC00"
-  Description: +10% Attack Speed
+  Description: +15% Attack Speed
   StatType: 1
-  Percent: 10
+  Percent: 15
   StatLabel: "\uACF5\uACA9 \uC18D\uB3C4"
   Icon: {fileID: 21300000, guid: 5262b41efc7fee6408649e50b961391e, type: 3}
   HeaderSprite: {fileID: 21300000, guid: dec7b72abef7dfa4d8fdc72db8137d34, type: 3}
