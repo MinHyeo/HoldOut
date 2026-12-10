@@ -20,6 +20,7 @@ public class HealPulseAbility : Ability
         float radiusSqr = radius * radius;
         // damage = 대상 최대 체력의 몇 %를 회복할지. 공격력 업그레이드 배율만큼 더 회복한다
         float healPercent = _data.damage / 100f * PowerMultiplier;
+        bool healedAnyone = false;
 
         foreach(NetworkClient client in Owner.NetworkManager.ConnectedClientsList)
         {
@@ -34,9 +35,14 @@ public class HealPulseAbility : Ability
             if(playerObject.TryGetComponent<CharacterHealth>(out CharacterHealth health))
             {
                 float ratio = playerObject == Owner.NetworkObject ? SelfHealRatio : 1f;
-                health.Heal(health.MaxHp * healPercent * ratio);
+                if (health.Heal(health.MaxHp * healPercent * ratio) > 0f)
+                    healedAnyone = true;
             }
         }
+
+        // 실제로 누군가 회복했을 때만 회복음을 낸다 (모두 체력이 가득이면 조용히)
+        if (healedAnyone)
+            Owner.PlaySfxRpc(SfxType.Heal);
 
         return true;
     }

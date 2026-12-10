@@ -20,11 +20,6 @@ public class LevelUpContent : UIBase
     [SerializeField] private TextMeshProUGUI _waitCountText;
     [SerializeField] private List<PartyFaceSlot> _faceSlots;
 
-    [Header("사운드 (선택)")]
-    [SerializeField] private AudioSource _audioSource;
-    [SerializeField] private AudioClip _openSound;
-    [SerializeField] private AudioClip _selectSound;
-
     [Header("연출")]
     [SerializeField] private float _cardAppearInterval = 0.07f;
     [SerializeField] private float _titlePopScale = 1.3f;
@@ -65,7 +60,7 @@ public class LevelUpContent : UIBase
         if (_titleRoot != null)
             _titleRoot.localScale = Vector3.one * _titlePopScale;
 
-        PlaySound(_openSound);
+        SoundManager.Play(SfxType.LevelUp);
     }
 
     private void OnDisable()
@@ -148,7 +143,7 @@ public class LevelUpContent : UIBase
         }
 
         RefreshWaitPanel();
-        PlaySound(_selectSound);
+        SoundManager.Play(SfxType.CardSelect);
     }
 
     private void HandleChosenChanged(NetworkListEvent<ulong> changeEvent) => RefreshWaitPanel();
@@ -188,11 +183,5 @@ public class LevelUpContent : UIBase
     {
         var playerObject = NetworkManager.Singleton.LocalClient?.PlayerObject;
         return playerObject != null ? playerObject.GetComponent<Character>() : null;
-    }
-
-    private void PlaySound(AudioClip clip)
-    {
-        if (_audioSource != null && clip != null)
-            _audioSource.PlayOneShot(clip);
     }
 }

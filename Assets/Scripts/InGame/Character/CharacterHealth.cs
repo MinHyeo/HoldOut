@@ -22,6 +22,7 @@ public class CharacterHealth : NetworkBehaviour
     public override void OnNetworkSpawn()
     {
         _hp.OnValueChanged += HandleChanged;
+        _hp.OnValueChanged += HandleHpSound;
         _maxHp.OnValueChanged += HandleChanged;
         OnHpChanged?.Invoke(_hp.Value, _maxHp.Value);
     }
@@ -29,7 +30,19 @@ public class CharacterHealth : NetworkBehaviour
     public override void OnNetworkDespawn()
     {
         _hp.OnValueChanged -= HandleChanged;
+        _hp.OnValueChanged -= HandleHpSound;
         _maxHp.OnValueChanged -= HandleChanged;
+    }
+
+    // 체력 변화는 모든 화면에 동기화되므로 여기서 소리를 내면 모두가 듣는다
+    private void HandleHpSound(float previous, float current)
+    {
+        if (previous > 0f && current <= 0f)
+            SoundManager.Play(SfxType.PlayerDown);
+        else if (previous <= 0f && current > 0f)
+            SoundManager.Play(SfxType.PlayerRevive);
+        else if (current < previous && IsOwner)
+            SoundManager.Play(SfxType.PlayerHit);   // 피격음은 내 캐릭터일 때만
     }
 
     private void HandleChanged(float previous, float current)

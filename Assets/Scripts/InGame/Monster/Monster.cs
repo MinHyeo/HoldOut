@@ -50,6 +50,8 @@ public class Monster : NetworkBehaviour
 
     public override void OnNetworkSpawn()
     {
+        _hp.OnValueChanged += HandleHpChanged;
+
         if (IsServer)
         {
             _hp.Value = _maxHp;
@@ -59,8 +61,16 @@ public class Monster : NetworkBehaviour
 
     public override void OnNetworkDespawn()
     {
+        _hp.OnValueChanged -= HandleHpChanged;
         OnDespawned?.Invoke(this);
         OnDespawned = null;
+    }
+
+    // 피격음. 처치음은 처치한 플레이어의 CharacterCombat이 RPC로 보낸다 (디스폰과 순서가 꼬이지 않도록)
+    private void HandleHpChanged(float previous, float current)
+    {
+        if (current < previous && current > 0f)
+            SoundManager.Play(SfxType.MonsterHit);
     }
 
     private void Update()

@@ -57,7 +57,15 @@ public class CharacterCombat : NetworkBehaviour
         {
             KillCount.Value++;
             ExpGained += killExp;
+            PlaySfxRpc(SfxType.MonsterDie);
         }
+    }
+
+    // 서버에서 일어난 일을 모든 화면에서 소리로 들려준다 (연출 RPC가 따로 없는 경우에만 사용)
+    [Rpc(SendTo.ClientsAndHost)]
+    public void PlaySfxRpc(SfxType type)
+    {
+        SoundManager.Play(type);
     }
 
     [Rpc(SendTo.ClientsAndHost)]
@@ -65,6 +73,7 @@ public class CharacterCombat : NetworkBehaviour
     {
         var data = GameDataManager.Instance.GetData<AbilityData>(abilityId);
         var warriorData = (WarriorData)data;
+        SoundManager.Play(SfxType.WarriorSlash);
 
         Vector3 spawnPosition = new Vector3(dir.x, dir.y, 0);
         GameObject effect = GameObjectManager.Instance.CreateObject(warriorData.effectPath, Vector3.zero);
@@ -79,8 +88,10 @@ public class CharacterCombat : NetworkBehaviour
     }
 
     [Rpc(SendTo.ClientsAndHost)]
-    public void PlayProjectileClientRpc(int projectileId, Vector2 origin, Vector2 direction, float speed, float lifeTime, string effectPath)
+    public void PlayProjectileClientRpc(int projectileId, Vector2 origin, Vector2 direction, float speed, float lifeTime, string effectPath, SfxType shootSfx)
     {
+        SoundManager.Play(shootSfx);
+
         GameObject obj = GameObjectManager.Instance.CreateObject(effectPath, origin);
         if (obj == null || obj.TryGetComponent(out ProjectileEffect projectile) == false)
             return;
@@ -104,6 +115,7 @@ public class CharacterCombat : NetworkBehaviour
         {
             projectile.Finish();
         }
+        SoundManager.Play(SfxType.ArrowHit);
     }
 
     [Rpc(SendTo.ClientsAndHost)]
@@ -112,6 +124,7 @@ public class CharacterCombat : NetworkBehaviour
         if (_projectileEffects.TryGetValue(id, out ProjectileEffect projectile))
             projectile.Finish();
 
+        SoundManager.Play(SfxType.Explosion);
         GameObject obj = GameObjectManager.Instance.CreateObject(explosionEffectPath, center);
         if (obj != null && obj.TryGetComponent(out ExplosionEffect explosion))
             explosion.Play(radius);

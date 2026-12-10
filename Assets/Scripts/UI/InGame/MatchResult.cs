@@ -97,5 +97,6 @@ public class MatchResult : NetworkBehaviour
         UIManager.Instance.CloseUI(UIRootType.MainUI, UIType.HudView);
         UIManager.Instance.CloseUI(UIRootType.MainUI, UIType.ResultView);
         UIManager.Instance.OpenUI(UIRootType.MainUI, UIType.ResultView);
+        SoundManager.Play(SfxType.GameOver);
     }
 }

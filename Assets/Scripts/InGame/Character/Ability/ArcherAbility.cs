@@ -50,7 +50,7 @@ public class ArcherAbility : Ability
         _arrows.Add(arrow);
 
         // 모두에게 "이 화살을 이 위치에서 이 방향으로 쐈다"만 알림
-        Owner.PlayProjectileClientRpc(arrow.Id, origin, dir, _data.Speed, lifeTime, _data.EffectPath);
+        Owner.PlayProjectileClientRpc(arrow.Id, origin, dir, _data.Speed, lifeTime, _data.EffectPath, SfxType.ArrowShoot);
         return true;
     }
 

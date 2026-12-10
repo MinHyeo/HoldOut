@@ -1,0 +1,85 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1ab67223a6a341e6a3f6f42d6cdaf39e, type: 3}
+  m_Name: SoundLibrary
+  m_EditorClassIdentifier: 
+  _sfx:
+  - Type: 0
+    Clip: {fileID: 8300000, guid: daf5d98d7d2140f5bd48dedbb0a15008, type: 3}
+    Volume: 1
+    MinInterval: 0.05
+  - Type: 1
+    Clip: {fileID: 8300000, guid: 2e08ea8fba074e0691f0c94753fd3461, type: 3}
+    Volume: 1
+    MinInterval: 0.05
+  - Type: 2
+    Clip: {fileID: 8300000, guid: 8edd05e742904aa2bfcfe070e31ebb6d, type: 3}
+    Volume: 1
+    MinInterval: 0.05
+  - Type: 3
+    Clip: {fileID: 8300000, guid: aa74e4d2aebc4c20a1360125472f4f17, type: 3}
+    Volume: 0.6
+    MinInterval: 0.06
+  - Type: 4
+    Clip: {fileID: 8300000, guid: edd87aeb6a384b07bb3c4ba01995ccd6, type: 3}
+    Volume: 1
+    MinInterval: 0.05
+  - Type: 5
+    Clip: {fileID: 8300000, guid: 0ebd1f1407ac4fb896e9827c576387da, type: 3}
+    Volume: 1
+    MinInterval: 0.05
+  - Type: 6
+    Clip: {fileID: 8300000, guid: 6b8d7376ae334f829d965e51e9488fa6, type: 3}
+    Volume: 1
+    MinInterval: 0.05
+  - Type: 7
+    Clip: {fileID: 8300000, guid: d2e49690af9c4798a9b670037b783212, type: 3}
+    Volume: 0.5
+    MinInterval: 0.08
+  - Type: 8
+    Clip: {fileID: 8300000, guid: dd0835bdbf34451d9fed92a838168b95, type: 3}
+    Volume: 0.7
+    MinInterval: 0.06
+  - Type: 9
+    Clip: {fileID: 8300000, guid: 26a31841cb7643eeb235b60a34f94c61, type: 3}
+    Volume: 0.8
+    MinInterval: 0.05
+  - Type: 10
+    Clip: {fileID: 8300000, guid: a578d602c7614c019f31db45bc69bda8, type: 3}
+    Volume: 1
+    MinInterval: 0.05
+  - Type: 11
+    Clip: {fileID: 8300000, guid: 6af77e0efb884d94a39d14bebcb717ca, type: 3}
+    Volume: 1
+    MinInterval: 0.05
+  - Type: 12
+    Clip: {fileID: 8300000, guid: f5936ae92a8547debfea41f33d74f526, type: 3}
+    Volume: 1
+    MinInterval: 0.05
+  - Type: 13
+    Clip: {fileID: 8300000, guid: a2733e63ad54438495e93d9d1eaf7b37, type: 3}
+    Volume: 1
+    MinInterval: 0.05
+  - Type: 14
+    Clip: {fileID: 8300000, guid: e4e7e33f990240f98f5509f48077dfc7, type: 3}
+    Volume: 1
+    MinInterval: 0.05
+  _bgm:
+  - Type: 1
+    Clip: {fileID: 0}
+    Volume: 0.6
+  - Type: 2
+    Clip: {fileID: 8300000, guid: 476f307452dd42d68bf36272c568086e, type: 3}
+    Volume: 0.5
+  - Type: 3
+    Clip: {fileID: 0}
+    Volume: 0.6

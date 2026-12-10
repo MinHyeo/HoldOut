@@ -43,7 +43,7 @@ public class MagicOrbAbility : Ability
         };
         _orbs.Add(orb);
 
-        Owner.PlayProjectileClientRpc(orb.Id, origin, dir, _data.Speed, lifeTime, _data.OrbEffectPath);
+        Owner.PlayProjectileClientRpc(orb.Id, origin, dir, _data.Speed, lifeTime, _data.OrbEffectPath, SfxType.OrbShoot);
         return true;
     }
 
