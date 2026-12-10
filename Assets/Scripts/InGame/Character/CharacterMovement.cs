@@ -48,6 +48,16 @@ public class CharacterMovement : NetworkBehaviour
         _moveInput.OnValueChanged -= HandleMoveInputChanged;
     }
 
+    // 쓰러지면 이 컴포넌트가 꺼지는데, 마지막 속도가 남아 있으면 쓰러진 채로 계속 미끄러져 간다
+    private void OnDisable()
+    {
+        if (_rigid != null)
+            _rigid.linearVelocity = Vector2.zero;
+
+        if (IsSpawned && IsOwner && _moveInput.Value != Vector2.zero)
+            _moveInput.Value = Vector2.zero;
+    }
+
     private void FixedUpdate()
     {
         if (IsOwner == false)
