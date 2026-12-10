@@ -7,6 +7,15 @@ Unity Netcode for GameObjects와 Unity Relay/Lobby로 만들었으며, 방장이
 - **개발 인원:** 1인 (기획 · 프로그래밍)
 - **장르:** 2D 온라인 협동 뱀파이어서바이벌류
 
+## 플레이해 보기
+
+**[빌드 파일 다운로드 (Google Drive)](https://drive.google.com/drive/folders/1VBai2uowlBg7tFfkftXxG5Gh34QQ6OTE?usp=drive_link)**
+
+1. 위 링크에서 압축 파일을 받아 원하는 폴더에 풉니다.
+2. 압축을 푼 폴더의 `HoldOut.exe`를 실행합니다. (Windows · 인터넷 연결 필요)
+3. 한 명이 **방 만들기**로 방을 만들고, 다른 플레이어는 방 목록에서 고르거나 **방 코드**로 입장합니다. (최대 3명)
+4. 모두 직업을 고른 뒤 방장이 게임을 시작합니다.
+
 ## 시연 영상
 
 [![버텨라 3인조 시연 영상](https://img.youtube.com/vi/bPJ9HIV_IKg/maxresdefault.jpg)](https://youtu.be/bPJ9HIV_IKg)
@@ -123,7 +132,7 @@ flowchart LR
 - 몬스터를 피하며 공격하는 봇을 에디터 스크립트로 만들어, 직업별로 생존 시간·레벨·처치 수를 측정하고 수치 변경 전후를 비교했습니다.
 - 예: 궁수의 화살이 모두 명중하는데도 처치 수가 전사의 1/15 수준인 것을 발견 → 원인은 단일 대상 공격이라 피해가 여러 몬스터에 흩어지는 것 → 관통 2 · 공격 주기 단축으로 처치 수가 10배 이상 늘었습니다.
 
-## 실행 방법
+## 에디터에서 실행하기
 
 1. Unity **6000.3.13f1**로 프로젝트를 엽니다.
 2. Relay/Lobby를 쓰려면 **Unity Cloud 프로젝트 연결**이 필요합니다.
